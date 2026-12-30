@@ -1,0 +1,210 @@
+==== later-stage cases of qedai-goedel: 2 problems ====
+  run: /home/USER/QEDAI-v2/benchmark_results/proofnet/compare-hard-v2-qwen/qedai-goedel (139 records)
+  baseline: /home/USER/QEDAI-v2/benchmark_results/proofnet/compare-hard-selfcorrect-r2b/alone-goedel (139 records)
+  context: 10 other arms under /home/USER/QEDAI/benchmark_results/proofnet, /home/USER/QEDAI-v2/benchmark_results/proofnet
+
+  problem                                                    step                                s rounds  sk valid  gaps prvd baseline               others
+  Axler|exercise_3_8                                         3 refinement: model repair       1496      2    1/11      1/4     1 whole proof, after 1 1/10
+  Dummit-Foote|exercise_3_2_16                               2 sketch + gap proofs (gap sea   1851      2    3/8       2/2     unsolved               1/10
+
+---- Axler|exercise_3_8 | Axler | 3 refinement: model repair | 1496 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_goedel_prover_v2_32b_lean_checks 24, prover_goedel_prover_v2_32b_samples 24, seconds 825, verification_calls 24
+  sketch: sketches written 11, Lean-checked 4, Lean-valid 1, gaps 4, gaps proved 1, by search 1, gap samples 18, gap Lean checks 19, final checks 7
+  refinement: calls 1, candidates 11, lean_checks 4, model_rounds 1, model_verified 1, rule_repairs 3, seconds 192, verified 1
+  dpps: action_outcomes {aesop|closed 2, exact?|miss 1, exact|missing_instance 2, exact|type_mismatch 1, exact|unknown_identifier 1, norm_num|unchanged 2, obtain|lean_error 1, obtain|progress 1, rfl|failed_tactic 2, simp_all|failed_tactic 2, simp|failed_tactic 2}, calls 1, failure_count 13, proofs_generated 2, search_seconds 3, subgoals 1, verification_calls 20, verified_subgoals 1
+  pgtm: calls 1, lemmas_retrieved 5, retrieval_seconds 0, selected_arms 7, subgoals 1, tactics_retrieved 1
+  accepted proof: 102 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem exercise_3_8 (the sketch as assembled):
+    | theorem exercise_3_8 {F V W : Type*} [AddCommGroup V]
+    |   [AddCommGroup W] [Field F] [Module F V] [FiniteDimensional F V] [Module F W]
+    |   (L : V →ₗ[F] W) :
+    |   ∃ U : Submodule F V, U ⊓ (ker L) = ⊥ ∧
+    |   (range L = range (domRestrict L U)) := by
+    |   have h_main : ∃ (U : Submodule F V), IsCompl U (ker L) := by
+    |     have h₁ : ∃ (U : Submodule F V), IsCompl U (ker L) := by
+    |       -- Use the fact that in a finite-dimensional space, every submodule has a complement
+    |       have h₂ : ∃ (U : Submodule F V), IsCompl (ker L) U := by
+    |         apply Submodule.exists_isCompl
+    |       obtain ⟨U, hU⟩ := h₂
+    |       refine' ⟨U, _⟩
+    |       -- Since IsCompl is symmetric, we can swap the order
+    |       exact hU.symm
+    |     exact h₁
+    |   
+    |   have h_final : ∃ U : Submodule F V, U ⊓ (ker L) = ⊥ ∧ (range L = range (domRestrict L U)) := by
+    |     obtain ⟨U, hU⟩ := h_main
+    |     have h1 : U ⊓ (ker L) = ⊥ := by
+    |       -- Since U and ker L are complementary, their intersection is trivial.
+    |       have h2 : U ⊓ (ker L) = ⊥ := by
+    |         have h3 : IsCompl U (ker L) := hU
+    |         exact h3.inf_eq_bot
+    |       exact h2
+    |     have h2 : range L = range (domRestrict L U) := by
+    |       -- We need to show that the range of L is equal to the range of the restriction of L to U.
+    |       -- First, show that the range of the restriction is contained in the range of L.
+    |       have h3 : range (domRestrict L U) ≤ range L := by
+    |         -- The restriction of L to U is just L composed with the inclusion map of U into V.
+    |         -- Therefore, the range of the restriction is a subset of the range of L.
+    |         intro w hw
+    |         -- Obtain u in U such that domRestrict L U u = w.
+    |         obtain ⟨u, rfl⟩ := hw
+    |         -- Since domRestrict L U u = L u, we have w = L u.
+    |         have h4 : (domRestrict L U) u = L (u : V) := by
+    |           simp [domRestrict_apply]
+    |         -- Therefore, w is in the range of L.
+    |         refine' ⟨(u : V), _⟩
+    |         simp_all [h4]
+    |         <;>
+    |         aesop
+    |       -- Now, show that the range of L is contained in the range of the restriction.
+    |       have h4 : range L ≤ range (domRestrict L U) := by
+    |         -- Take any element in the range of L and show it is in the range of the restriction.
+    |         intro w hw
+    |         -- Obtain v in V such that L v = w.
+    |         obtain ⟨v, rfl⟩ := hw
+    |         -- Since U and ker L are complementary, we can write v as u + k where u ∈ U and k ∈ ker L.
+    |         have h5 : ∃ (u : V) (k : V), u ∈ U ∧ k ∈ ker L ∧ v = u + k := by
+    |           have h6 : IsCompl U (ker L) := hU
+    |           have h7 : v ∈ (U ⊔ ker L : Submodule F V) := by
+    |             have h8 : (U ⊔ ker L : Submodule F V) = ⊤ := by
+    |               have h9 : IsCompl U (ker L) := hU
+    |               have h10 : (U ⊔ ker L : Submodule F V) = ⊤ := by
+    |                 rw [IsCompl.sup_eq_top] <;> exact h9
+    |               exact h10
+    |             rw [h8]
+    |             exact Submodule.mem_top
+    |           -- Since v is in U ⊔ ker L, we can write it as u + k for some u ∈ U and k ∈ ker L.
+    |           obtain ⟨u, hu, k, hk, hv⟩ := Submodule.mem_sup.mp h7
+    |           refine' ⟨u, k, hu, hk, _⟩
+    |           <;> simp_all [add_comm]
+    |           <;> abel
+    |         obtain ⟨u, k, hu, hk, hv⟩ := h5
+    |         -- Then L v = L u + L k = L u, so L v is in the range of the restriction.
+    |         have h6 : L v = L u := by
+    |           have h7 : k ∈ ker L := hk
+    |           have h8 : L k = 0 := by
+    |             simpa using h7
+    |           calc
+    |             L v = L (u + k) := by rw [hv]
+    |             _ = L u + L k := by apply LinearMap.map_add
+    |             _ = L u + 0 := by rw [h8]
+    |             _ = L u := by simp
+    |         -- Therefore, w = L v = L u is in the range of the restriction.
+    |         have h7 : L u ∈ range (domRestrict L U) := by
+    |           -- Since u ∈ U, we can use the restriction of L to U.
+    |           have h8 : u ∈ U := hu
+    |           have h9 : (domRestrict L U) ⟨u, h8⟩ = L u := by
+    |             simp [domRestrict_apply]
+    |           -- Thus, L u is in the range of the restriction.
+    |           refine' ⟨⟨u, h8⟩, _⟩
+    |           simp [h9]
+    |         have h8 : L v ∈ range (domRestrict L U) := by
+    |           rw [h6]
+    |           exact h7
+    |         exact h8
+    |       -- Since both inclusions hold, the ranges are equal.
+    |       apply le_antisymm
+    |       · -- Prove that the range of L is less than or equal to the range of the restriction.
+    |         exact h4
+    |       · -- Prove that the range of the restriction is less than or equal to the range of L.
+    |         exact h3
+    |     -- Combine the results to get the final statement.
+    |     exact ⟨U, h1, h2⟩
+    |   
+    |   apply h_final
+  selfcorrect-goedel: 1 whole proof, after 1 revision round, 719 s, 14 samples
+  other arms: 1 of 10 attempting solved it
+    proofnet:compare-test-selfcorrect-r2/alone-goedel [1 whole proof, after 2 revision rounds]
+
+---- Dummit-Foote|exercise_3_2_16 | Dummit-Foote | 2 sketch + gap proofs (gap search used) | 1851 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_goedel_prover_v2_32b_lean_checks 24, prover_goedel_prover_v2_32b_samples 24, seconds 1005, verification_calls 24
+  sketch: sketches written 8, Lean-checked 3, Lean-valid 3, gaps 2, gaps proved 2, by search 1, gap samples 12, gap Lean checks 13, final checks 5
+  dpps: action_outcomes {exact?|hit 2, exact|closed 2, exact|missing_instance 1, intro|progress 2, norm_num|unchanged 1, omega|failed_tactic 1, simp_all|failed_tactic 1, simp|failed_tactic 1}, calls 1, failure_count 5, proofs_generated 2, search_seconds 69, subgoals 1, verification_calls 21, verified_subgoals 1
+  pgtm: calls 1, lemmas_retrieved 5, retrieval_seconds 4, selected_arms 4, subgoals 1, tactics_retrieved 1
+  accepted proof: 70 lines, 2 gap lemmas, 0 other auxiliary declarations
+  gap qedai_hole_5 (37 proof lines):
+    statement: theorem qedai_hole_5 (p : ℕ) (hp : Nat.Prime p) (a : ℤ) : ↑p ∣ a → a ^ p ≡ a [ZMOD ↑p]
+    |   intro h
+    |   have h₁ : a ≡ 0 [ZMOD (p : ℤ)] := by
+    |     rw [Int.modEq_zero_iff_dvd]
+    |     exact_mod_cast h
+    |   
+    |   have h₂ : a ^ p ≡ 0 [ZMOD (p : ℤ)] := by
+    |     have h₂₁ : a ≡ 0 [ZMOD (p : ℤ)] := h₁
+    |     have h₂₂ : a ^ p ≡ (0 : ℤ) ^ p [ZMOD (p : ℤ)] := by
+    |       -- Use the property of powers in congruences
+    |       exact h₂₁.pow p
+    |     -- Simplify 0^p to 0 (since p is a positive integer)
+    |     have h₂₃ : (0 : ℤ) ^ p = 0 := by
+    |       have h₂₄ : p ≠ 0 := by
+    |         have h₂₅ : p ≥ 2 := Nat.Prime.two_le hp
+    |         linarith
+    |       have h₂₆ : p > 0 := by
+    |         have h₂₇ : p ≥ 2 := Nat.Prime.two_le hp
+    |         linarith
+    |       simp [h₂₄, pow_eq_zero_iff]
+    |     -- Combine the results to get a^p ≡ 0 [ZMOD p]
+    |     calc
+    |       a ^ p ≡ (0 : ℤ) ^ p [ZMOD (p : ℤ)] := h₂₂
+    |       _ = 0 := by rw [h₂₃]
+    |       _ ≡ 0 [ZMOD (p : ℤ)] := by rfl
+    |   
+    |   have h₃ : (0 : ℤ) ≡ a [ZMOD (p : ℤ)] := by
+    |     have h₃₁ : a ≡ 0 [ZMOD (p : ℤ)] := h₁
+    |     exact h₃₁.symm
+    |   
+    |   have h₄ : a ^ p ≡ a [ZMOD (p : ℤ)] := by
+    |     -- Use the transitivity of congruence to combine h₂ and h₃
+    |     have h₄₁ : a ^ p ≡ 0 [ZMOD (p : ℤ)] := h₂
+    |     have h₄₂ : (0 : ℤ) ≡ a [ZMOD (p : ℤ)] := h₃
+    |     -- Apply the transitivity of congruence
+    |     exact Int.ModEq.trans h₄₁ h₄₂
+    |   
+    |   exact h₄
+  gap qedai_hole_6 (1 proof lines):
+    statement: theorem qedai_hole_6 (p : ℕ) (hp : Nat.Prime p) (a : ℤ) (h_case_zero : ↑p ∣ a → a ^ p ≡ a [ZMOD ↑p]) : ¬↑p ∣ a → a ^ p ≡ a [ZMOD ↑p]
+    |   exact fun a_1 => Int.ModEq.pow_prime_eq_self hp a
+  root theorem exercise_3_2_16 (the sketch as assembled):
+    | theorem exercise_3_2_16 (p : ℕ) (hp : Nat.Prime p) (a : ℤ) :
+    |   a ^ p ≡ a [ZMOD p] := by
+    |   -- Step 1: Handle the case where p divides a.
+    |   -- If p | a, then a ≡ 0 (mod p), so a^p ≡ 0 ≡ a (mod p).
+    |   have h_case_zero : (p : ℤ) ∣ a → a ^ p ≡ a [ZMOD p] := by
+    |     (
+    |         exact qedai_hole_5 p hp a
+    |       )
+    | 
+    |   -- Step 2: Handle the case where p does not divide a.
+    |   -- We will use the fact that the order of the multiplicative group (Z/pZ)* is p-1.
+    |   -- By Lagrange's theorem, a^(p-1) ≡ 1 (mod p).
+    |   have h_case_nonzero : ¬(p : ℤ) ∣ a → a ^ p ≡ a [ZMOD p] := by
+    |     (
+    |         exact qedai_hole_6 p hp a h_case_zero
+    |       )
+    | 
+    |   -- Step 3: Combine the two cases using classical logic.
+    |   -- Either p divides a or it doesn't.
+    |   by_cases h : (p : ℤ) ∣ a
+    |   · exact h_case_zero h
+    |   · exact h_case_nonzero h
+  selfcorrect-goedel: unsolved, 1500 s, 14 samples
+  its Lean output, last 15 of 232 lines:
+    > ```lean4
+    >       _ = (a : ZMod p) := by
+    >         -- Use the main result from h_main
+    >         rw [h_main]
+    >   have h_congruence : a ^ p ≡ a [ZMOD p] := <error>by</error>
+    >     rw [Int.ModEq]
+    > ```
+    > Error Message: unsolved goals
+    > p : ℕ
+    > hp : Nat.Prime p
+    > a : ℤ
+    > h_main : ↑a ^ p = ↑a
+    > h_final : ↑(a ^ p) = ↑a
+    > h_cast_pow : True
+    > ⊢ a ^ p % ↑p = a % ↑p
+  other arms: 1 of 10 attempting solved it
+    proofnet:compare-hard-v2-qwen/qedai-kimina [1 whole proof, after 1 revision round]

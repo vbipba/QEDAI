@@ -1,0 +1,252 @@
+==== proof structure ====
+  restricted to the 46 problems of run opus
+
+Per run (median / mean; facts = top-level have or suffices; aux excludes gap lemmas in the share):
+  run          solved  proofs       lines         aux        gaps         top       facts      obtain         set       haves       cases        calc  >=2f|aux  any case
+  opus             43      43   42 / 51.2       0 / 0       0 / 0      9 / 12     4 / 7.7     0 / 1.4     0 / 0.1   16 / 16.8       2 / 2     0 / 0.1       0.8       0.8
+  opus64k           3       3 222 / 216.3     0 / 6.3       0 / 0   38 / 29.7   33 / 22.7       2 / 2       0 / 0   61 / 63.7       5 / 7       0 / 3         1         1
+  kimi             45      45  91 / 129.8     0 / 0.2       0 / 0   11 / 19.7    7 / 14.4     0 / 1.5     0 / 0.8   22 / 36.8     2 / 3.4     2 / 3.4       0.9       0.9
+  plan-opus        10      10 120.5 / 147.1     5 / 3.6     5 / 3.6   6.5 / 6.9       4 / 4     0 / 0.6       0 / 0   37 / 45.3   2.5 / 3.9     0 / 0.2       0.8       0.8
+  plan-kimi         9       9 109 / 157.8     0 / 2.3     0 / 2.3     6 / 6.6     3 / 3.7     0 / 0.7       0 / 0     32 / 51     2 / 4.3     0 / 1.1       0.8       0.9
+  plan-qwen         6       6 106.5 / 130.8     0 / 0.8     0 / 0.8     4 / 4.2     1 / 1.8       0 / 0       0 / 0   43 / 43.8       1 / 5       0 / 0       0.3       0.8
+  goedel-sc         5       5 286 / 207.4       0 / 0       0 / 0     6 / 6.8     5 / 5.8       0 / 0       0 / 0   89 / 85.6     4 / 4.6     0 / 1.6         1       0.8
+
+Pair opus (model alone) against plan-opus (same model as planner, Kimina proves the gaps):
+  problem                                        control step          top facts  aux cases | planner valid      gaps   gaps/sk planner step     gap lemmas
+  aime_1990_p4                                   stage 1, first round    6     2    0     2 |     12 of 12          14       1.2 unsolved            0
+  aime_1995_p7                                   stage 1, first round   23    19    0     1 |     12 of 15          16       1.3 unsolved            0
+  aime_1999_p11                                  stage 1, first round   17    13    0     2 |      4 of 40          10       2.5 unsolved            0
+  algebra_abpbcpcageq3_sumaonsqrtapbgeq3onsqrt2  stage 1, first round   22    15    0     0 |     16 of 16          20       1.2 unsolved            0
+  algebra_amgm_sum1toneqn_prod1tonleq1           stage 1, first round    4     1    0     0 |     12 of 12          11       0.9 unsolved            0
+  algebra_apbmpcneq0_aeq0anbeq0anceq0            stage 1, first round   18    15    0     1 |     12 of 12          28       2.3 unsolved            0
+  algebra_ineq_nto1onlt2m1on                     stage 1, first round    3     0    0     1 |      0 of 0            0         0 stage 1, round 1    0
+  amc12_2001_p5                                  stage 1, first round    5     3    0     3 |     17 of 20          18       1.1 unsolved            0
+  amc12a_2003_p23                                stage 1, first round    9     8    0     1 |      8 of 20          10       1.2 unsolved            0
+  amc12a_2008_p25                                stage 1, first round   10     6    0     1 |     16 of 16          25       1.6 unsolved            0
+  amc12a_2020_p15                                stage 1, first round    8     7    0     5 |     12 of 12          12       1.0 unsolved            0
+  amc12a_2020_p25                                unsolved                0     0    0     0 |      8 of 20          12       1.5 unsolved            0
+  amc12a_2020_p4                                 stage 1, first round    5     2    0     0 |     14 of 16          29       2.1 unsolved            0
+  amc12a_2020_p9                                 stage 1, round 1       32    23    0     6 |      0 of 0            0         0 unsolved            0
+  amc12a_2021_p12                                stage 1, first round   43    29    0     7 |      8 of 30           8       1.0 unsolved            0
+  amc12a_2021_p14                                stage 1, first round   12     8    0     0 |      6 of 24          16       2.7 unsolved            0
+  amc12a_2021_p19                                stage 1, first round    6     4    0     2 |     13 of 28          16       1.2 unsolved            0
+  amc12a_2021_p22                                stage 1, first round   29    22    0     4 |      3 of 6            6       2.0 sketch + gaps       6
+  amc12a_2021_p25                                unsolved                0     0    0     0 |     19 of 20          23       1.2 unsolved            0
+  amc12b_2020_p21                                stage 1, first round    5     3    0     2 |      3 of 43           8       2.7 unsolved            0
+  amc12b_2021_p1                                 stage 1, first round    3     1    0     0 |      7 of 8           10       1.4 refinement          6
+  amc12b_2021_p13                                stage 1, round 1       50    41    0     1 |     10 of 12          17       1.7 unsolved            0
+  imo_1965_p2                                    stage 1, first round    6     5    0     3 |     11 of 12          12       1.1 unsolved            0
+  imo_1969_p2                                    stage 1, first round   18    11    0     1 |     12 of 12          14       1.2 unsolved            0
+  imo_1974_p3                                    stage 1, first round   12     6    0     2 |      8 of 8           12       1.5 unsolved            0
+  imo_1977_p6                                    stage 1, first round    9     7    0     3 |     12 of 12          16       1.3 unsolved            0
+  imo_1982_p1                                    stage 1, first round    9     8    0     2 |     20 of 20          28       1.4 unsolved            0
+  imo_1984_p6                                    stage 1, first round   22    11    0     3 |     24 of 24          27       1.1 unsolved            0
+  imo_1985_p6                                    stage 1, round 1       18    11    0     6 |     16 of 20          22       1.4 unsolved            0
+  imo_1992_p1                                    stage 1, first round    9     4    0     4 |      0 of 0            0         0 stage 1, round 1    0
+  imo_1997_p5                                    stage 1, first round   10     2    0     6 |     16 of 16          19       1.2 unsolved            0
+  imo_2001_p6                                    stage 1, first round   16    13    0     0 |      2 of 72          11       5.5 unsolved            0
+  imo_2019_p1                                    stage 1, first round    3     0    0     2 |      4 of 4            7       1.8 sketch + gaps       7
+  imosl_2007_algebra_p6                          unsolved                0     0    0     0 |     15 of 16          18       1.2 unsolved            0
+  induction_pord1p1on2powklt5on2                 stage 1, first round    4     1    0     2 |     12 of 12          15       1.2 unsolved            0
+  mathd_algebra_320                              stage 1, first round   17    12    0     2 |      8 of 8           10       1.2 unsolved            0
+  mathd_numbertheory_321                         stage 1, first round    6     1    0     0 |      6 of 6           12       2.0 refinement          0
+  mathd_numbertheory_353                         stage 1, round 1        5     2    0     1 |     11 of 12           7       0.6 sketch + gaps       7
+  mathd_numbertheory_427                         stage 1, first round    5     1    0     0 |      8 of 8            6       0.8 sketch + gaps       6
+  mathd_numbertheory_451                         stage 1, first round    3     2    0     5 |     11 of 42          19       1.7 unsolved            0
+  mathd_numbertheory_552                         stage 1, first round    4     2    0     0 |      7 of 8           12       1.7 refinement          0
+  mathd_numbertheory_764                         stage 1, first round    6     2    0     1 |      8 of 17          16       2.0 unsolved            0
+  numbertheory_2pownm1prime_nprime               stage 1, first round    2     1    0     0 |      4 of 4            4       1.0 sketch + gaps       4
+  numbertheory_3pow2pownm1mod2pownp3eq2pownp2    stage 1, first round    8     3    0     1 |     16 of 16          11       0.7 unsolved            0
+  numbertheory_exk2powkeqapb2mulbpa2_aeq1        stage 1, first round    9     2    1     2 |      6 of 8           10       1.7 unsolved            0
+  numbertheory_fxeq4powxp6powxp9powx_f2powmdvdf2 stage 1, first round    3     2    0     1 |     12 of 12          14       1.2 unsolved            0
+
+Pair kimi (model alone) against plan-kimi (same model as planner, Kimina proves the gaps):
+  problem                                        control step          top facts  aux cases | planner valid      gaps   gaps/sk planner step     gap lemmas
+  aime_1990_p4                                   stage 1, round 1        8     5    0     1 |     10 of 10          21       2.1 unsolved            0
+  aime_1995_p7                                   stage 1, round 1       37    33    0     3 |     11 of 16          16       1.5 unsolved            0
+  aime_1999_p11                                  stage 1, round 1       17    15    0     1 |      4 of 40           4       1.0 unsolved            0
+  algebra_abpbcpcageq3_sumaonsqrtapbgeq3onsqrt2  stage 1, first round   30    26    0     0 |     12 of 12          11       0.9 unsolved            0
+  algebra_amgm_sum1toneqn_prod1tonleq1           stage 1, first round    3     2    0     0 |     11 of 12          11       1.0 unsolved            0
+  algebra_apbmpcneq0_aeq0anbeq0anceq0            stage 1, first round   14    12    0     1 |     12 of 12          10       0.8 sketch + gaps      10
+  algebra_ineq_nto1onlt2m1on                     stage 1, first round   11     8    0     1 |      0 of 0            0         0 stage 1, round 1    0
+  amc12_2001_p5                                  stage 1, first round    8     5    0     1 |      4 of 7            4       1.0 unsolved            0
+  amc12a_2003_p23                                stage 1, round 1       20    16    0     8 |     18 of 20          17       0.9 unsolved            0
+  amc12a_2008_p25                                stage 1, first round   15    10    0     1 |      7 of 8           15       2.1 unsolved            0
+  amc12a_2020_p15                                stage 1, first round    9     7    0     6 |     12 of 20          12       1.0 unsolved            0
+  amc12a_2020_p25                                stage 1, round 1       67    56    0     4 |     15 of 20          25       1.7 unsolved            0
+  amc12a_2020_p4                                 stage 1, first round    7     3    0     1 |      8 of 37          12       1.5 unsolved            0
+  amc12a_2020_p9                                 stage 1, round 1       61    49    0    12 |     12 of 16          17       1.4 unsolved            0
+  amc12a_2021_p12                                stage 1, round 2       78    48    0    14 |      8 of 27           7       0.9 unsolved            0
+  amc12a_2021_p14                                stage 1, round 1       11     9    0     0 |     14 of 16          24       1.7 unsolved            0
+  amc12a_2021_p19                                stage 1, first round    4     2    0     1 |      4 of 4            3       0.8 sketch + gaps       3
+  amc12a_2021_p22                                stage 1, first round   36    30    0     4 |     20 of 20          22       1.1 unsolved            0
+  amc12a_2021_p25                                stage 1, round 2       58    45    7    13 |      5 of 6            9       1.8 unsolved            0
+  amc12b_2020_p21                                stage 1, first round    5     3    0     2 |      4 of 27           4       1.0 unsolved            0
+  amc12b_2021_p1                                 stage 1, round 2        5     3    0     0 |     12 of 12          12       1.0 unsolved            0
+  amc12b_2021_p13                                stage 1, round 1       69    58    0     3 |     15 of 16          13       0.9 unsolved            0
+  imo_1965_p2                                    stage 1, first round    7     1    0     3 |      8 of 8           14       1.8 unsolved            0
+  imo_1969_p2                                    stage 1, round 1       18    12    0     2 |     18 of 24          17       0.9 unsolved            0
+  imo_1974_p3                                    stage 1, round 1       10     7    0     3 |     13 of 23          17       1.3 unsolved            0
+  imo_1977_p6                                    stage 1, first round    8     4    0     3 |     12 of 12          12       1.0 unsolved            0
+  imo_1982_p1                                    stage 1, first round   15    11    0     4 |     12 of 12          10       0.8 unsolved            0
+  imo_1984_p6                                    stage 1, first round   43    37    0     4 |     16 of 16          11       0.7 unsolved            0
+  imo_1985_p6                                    stage 1, round 1       43    35    0    10 |      4 of 35           6       1.5 unsolved            0
+  imo_1992_p1                                    stage 1, first round   29    24    0     4 |      0 of 0            0         0 stage 1, round 1    0
+  imo_1997_p5                                    stage 1, round 1       25    14    0     8 |     14 of 16          18       1.3 unsolved            0
+  imo_2001_p6                                    stage 1, first round   23    17    0     1 |     11 of 16          14       1.3 unsolved            0
+  imo_2019_p1                                    stage 1, first round    4     0    0     4 |      8 of 8           10       1.2 unsolved            0
+  imosl_2007_algebra_p6                          unsolved                0     0    0     0 |      4 of 4            0       0.0 unsolved            0
+  induction_pord1p1on2powklt5on2                 stage 1, first round    5     2    0     2 |     12 of 12          20       1.7 unsolved            0
+  mathd_algebra_320                              stage 1, first round   16    11    0     3 |     16 of 16          15       0.9 refinement          0
+  mathd_numbertheory_321                         stage 1, first round    6     1    0     0 |      6 of 6           15       2.5 refinement          0
+  mathd_numbertheory_353                         stage 1, round 1        4     2    0     1 |      7 of 8            5       0.7 sketch + gaps       5
+  mathd_numbertheory_427                         stage 1, first round    3     1    0     0 |     12 of 12          18       1.5 unsolved            0
+  mathd_numbertheory_451                         stage 1, round 1        3     1    2    17 |     20 of 20          20       1.0 unsolved            0
+  mathd_numbertheory_552                         stage 1, round 1        6     3    0     1 |      0 of 0            0         0 stage 1, round 4    0
+  mathd_numbertheory_764                         stage 1, round 1        8     5    0     1 |      4 of 38           4       1.0 unsolved            0
+  numbertheory_2pownm1prime_nprime               stage 1, first round   11     5    0     1 |      9 of 16          18       2.0 unsolved            0
+  numbertheory_3pow2pownm1mod2pownp3eq2pownp2    stage 1, first round   13     7    0     1 |      4 of 4            3       0.8 sketch + gaps       3
+  numbertheory_exk2powkeqapb2mulbpa2_aeq1        stage 1, first round   10     3    0     2 |     20 of 20          20       1.0 unsolved            0
+  numbertheory_fxeq4powxp6powxp9powx_f2powmdvdf2 stage 1, first round    5     1    0     1 |     12 of 12          10       0.8 unsolved            0
+
+Problems of opus:
+  problem                                        step                  lines    aux   gaps    top  facts obtain    set  haves  cases   calc
+  aime_1990_p4                                   stage 1, first round     13      0      0      6      2      1      0      2      2      0
+  aime_1995_p7                                   stage 1, first round     56      0      0     23     19      2      0     28      1      0
+  aime_1999_p11                                  stage 1, first round     51      0      0     17     13      1      0     19      2      0
+  algebra_abpbcpcageq3_sumaonsqrtapbgeq3onsqrt2  stage 1, first round     39      0      0     22     15      2      0     16      0      0
+  algebra_amgm_sum1toneqn_prod1tonleq1           stage 1, first round     18      0      0      4      1      0      0      3      0      1
+  algebra_apbmpcneq0_aeq0anbeq0anceq0            stage 1, first round     60      0      0     18     15      1      0     23      1      0
+  algebra_ineq_nto1onlt2m1on                     stage 1, first round     20      0      0      3      0      1      0      9      1      1
+  amc12_2001_p5                                  stage 1, first round     42      0      0      5      3      0      0      7      3      0
+  amc12a_2003_p23                                stage 1, first round     48      0      0      9      8      0      0     18      1      0
+  amc12a_2008_p25                                stage 1, first round     35      0      0     10      6      0      0     14      1      0
+  amc12a_2020_p15                                stage 1, first round     57      0      0      8      7      0      0     18      5      0
+  amc12a_2020_p4                                 stage 1, first round     51      0      0      5      2      0      0      7      0      0
+  amc12a_2020_p9                                 stage 1, round 1        176      0      0     32     23      6      0     45      6      0
+  amc12a_2021_p12                                stage 1, first round     88      0      0     43     29      9      0     33      7      0
+  amc12a_2021_p14                                stage 1, first round     42      0      0     12      8      0      0     17      0      0
+  amc12a_2021_p19                                stage 1, first round     60      0      0      6      4      0      0     19      2      0
+  amc12a_2021_p22                                stage 1, first round     81      0      0     29     22      0      3     36      4      0
+  amc12b_2020_p21                                stage 1, first round     45      0      0      5      3      0      0      8      2      0
+  amc12b_2021_p1                                 stage 1, first round     20      0      0      3      1      0      0      5      0      0
+  amc12b_2021_p13                                stage 1, round 1        126      0      0     50     41      8      0     47      1      1
+  imo_1965_p2                                    stage 1, first round     40      0      0      6      5      0      0     15      3      0
+  imo_1969_p2                                    stage 1, first round     64      0      0     18     11      3      0     18      1      2
+  imo_1974_p3                                    stage 1, first round     54      0      0     12      6      2      2     16      2      0
+  imo_1977_p6                                    stage 1, first round     34      0      0      9      7      0      0     13      3      0
+  imo_1982_p1                                    stage 1, first round     23      0      0      9      8      0      0     11      2      0
+  imo_1984_p6                                    stage 1, first round     89      0      0     22     11      7      0     32      3      0
+  imo_1985_p6                                    stage 1, round 1        136      0      0     18     11      2      0     39      6      0
+  imo_1992_p1                                    stage 1, first round     69      0      0      9      4      3      0     28      4      0
+  imo_1997_p5                                    stage 1, first round    112      0      0     10      2      4      0     44      6      0
+  imo_2001_p6                                    stage 1, first round     42      0      0     16     13      1      0     20      0      0
+  imo_2019_p1                                    stage 1, first round     53      0      0      3      0      0      0     16      2      0
+  induction_pord1p1on2powklt5on2                 stage 1, first round     25      0      0      4      1      1      0      7      2      0
+  mathd_algebra_320                              stage 1, first round     29      0      0     17     12      2      0     15      2      0
+  mathd_numbertheory_321                         stage 1, first round     10      0      0      6      1      0      0      1      0      0
+  mathd_numbertheory_353                         stage 1, round 1         13      0      0      5      2      0      0      2      1      0
+  mathd_numbertheory_427                         stage 1, first round      5      0      0      5      1      0      0      1      0      0
+  mathd_numbertheory_451                         stage 1, first round    117      0      0      3      2      0      0     29      5      0
+  mathd_numbertheory_552                         stage 1, first round     32      0      0      4      2      0      0      7      0      0
+  mathd_numbertheory_764                         stage 1, first round     38      0      0      6      2      0      0      8      1      0
+  numbertheory_2pownm1prime_nprime               stage 1, first round      5      0      0      2      1      0      0      1      0      0
+  numbertheory_3pow2pownm1mod2pownp3eq2pownp2    stage 1, first round     18      0      0      8      3      1      0      3      1      0
+  numbertheory_exk2powkeqapb2mulbpa2_aeq1        stage 1, first round     37      1      0      9      2      5      0     17      2      0
+  numbertheory_fxeq4powxp6powxp9powx_f2powmdvdf2 stage 1, first round     28      0      0      3      2      0      0      7      1      0
+
+Problems of opus64k:
+  problem                                        step                  lines    aux   gaps    top  facts obtain    set  haves  cases   calc
+  amc12a_2020_p25                                stage 1, first round    228      0      0     44     34      4      0     85      5      0
+  amc12a_2021_p25                                stage 1, first round    222     19      0      7      1      0      0     45     14      9
+  imosl_2007_algebra_p6                          stage 1, round 1        199      0      0     38     33      2      0     61      2      0
+
+Problems of kimi:
+  problem                                        step                  lines    aux   gaps    top  facts obtain    set  haves  cases   calc
+  aime_1990_p4                                   stage 1, round 1         25      0      0      8      5      1      0      5      1      0
+  aime_1995_p7                                   stage 1, round 1        132      0      0     37     33      2      1     47      3      4
+  aime_1999_p11                                  stage 1, round 1        108      0      0     17     15      0      0     25      1      3
+  algebra_abpbcpcageq3_sumaonsqrtapbgeq3onsqrt2  stage 1, first round    118      0      0     30     26      1      2     35      0      5
+  algebra_amgm_sum1toneqn_prod1tonleq1           stage 1, first round     22      0      0      3      2      0      0      3      0      1
+  algebra_apbmpcneq0_aeq0anbeq0anceq0            stage 1, first round    134      0      0     14     12      0      0     43      1      8
+  algebra_ineq_nto1onlt2m1on                     stage 1, first round     27      0      0     11      8      0      0      9      1      2
+  amc12_2001_p5                                  stage 1, first round     68      0      0      8      5      0      0     10      1      1
+  amc12a_2003_p23                                stage 1, round 1        194      0      0     20     16      0      3     53      8      1
+  amc12a_2008_p25                                stage 1, first round    100      0      0     15     10      0      0     18      1      4
+  amc12a_2020_p15                                stage 1, first round     91      0      0      9      7      1      0     16      6      6
+  amc12a_2020_p25                                stage 1, round 1        349      0      0     67     56      3      2    123      4      7
+  amc12a_2020_p4                                 stage 1, first round    115      0      0      7      3      0      2     24      1      1
+  amc12a_2020_p9                                 stage 1, round 1        414      0      0     61     49      4      1     97     12      4
+  amc12a_2021_p12                                stage 1, round 2        229      0      0     78     48     14      8     59     14      7
+  amc12a_2021_p14                                stage 1, round 1         60      0      0     11      9      0      0     15      0      2
+  amc12a_2021_p19                                stage 1, first round     86      0      0      4      2      0      0     20      1      4
+  amc12a_2021_p22                                stage 1, first round    197      0      0     36     30      1      3     48      4     11
+  amc12a_2021_p25                                stage 1, round 2        425      7      0     58     45      4      2    114     13     13
+  amc12b_2020_p21                                stage 1, first round    144      0      0      5      3      0      0     49      2      1
+  amc12b_2021_p1                                 stage 1, round 2         51      0      0      5      3      0      0     20      0      0
+  amc12b_2021_p13                                stage 1, round 1        319      0      0     69     58      6      3     99      3      3
+  imo_1965_p2                                    stage 1, first round     63      0      0      7      1      5      0     20      3      0
+  imo_1969_p2                                    stage 1, round 1         97      0      0     18     12      2      2     19      2      4
+  imo_1974_p3                                    stage 1, round 1        156      0      0     10      7      0      2     37      3      4
+  imo_1977_p6                                    stage 1, first round     57      0      0      8      4      0      0     19      3      0
+  imo_1982_p1                                    stage 1, first round     55      0      0     15     11      0      0     22      4      0
+  imo_1984_p6                                    stage 1, first round    243      0      0     43     37      5      0     72      4     14
+  imo_1985_p6                                    stage 1, round 1        392      0      0     43     35      0      4    140     10      5
+  imo_1992_p1                                    stage 1, first round    158      0      0     29     24      3      0     68      4      1
+  imo_1997_p5                                    stage 1, round 1        256      0      0     25     14      2      3     77      8     16
+  imo_2001_p6                                    stage 1, first round     87      0      0     23     17      2      0     28      1      2
+  imo_2019_p1                                    stage 1, first round     88      0      0      4      0      0      0     22      4      3
+  induction_pord1p1on2powklt5on2                 stage 1, first round     35      0      0      5      2      1      0      6      2      2
+  mathd_algebra_320                              stage 1, first round     82      0      0     16     11      1      0     25      3      2
+  mathd_numbertheory_321                         stage 1, first round      7      0      0      6      1      0      0      1      0      0
+  mathd_numbertheory_353                         stage 1, round 1         21      0      0      4      2      0      0      2      1      1
+  mathd_numbertheory_427                         stage 1, first round      7      0      0      3      1      0      0      1      0      0
+  mathd_numbertheory_451                         stage 1, round 1        301      2      0      3      1      0      0     77     17      8
+  mathd_numbertheory_552                         stage 1, round 1         38      0      0      6      3      0      0     10      1      0
+  mathd_numbertheory_764                         stage 1, round 1         57      0      0      8      5      0      0     12      1      1
+  numbertheory_2pownm1prime_nprime               stage 1, first round     41      0      0     11      5      2      0     15      1      0
+  numbertheory_3pow2pownm1mod2pownp3eq2pownp2    stage 1, first round     44      0      0     13      7      1      0     10      1      0
+  numbertheory_exk2powkeqapb2mulbpa2_aeq1        stage 1, first round    117      0      0     10      3      5      0     36      2      2
+  numbertheory_fxeq4powxp6powxp9powx_f2powmdvdf2 stage 1, first round     32      0      0      5      1      0      0      5      1      2
+
+Problems of plan-opus:
+  problem                                        step                  lines    aux   gaps    top  facts obtain    set  haves  cases   calc
+  algebra_ineq_nto1onlt2m1on                     stage 1, round 1         47      0      0      3      0      0      0     20      1      0
+  amc12a_2021_p22                                sketch + gaps           348      6      6      9      6      1      0    109      4      2
+  amc12b_2021_p1                                 refinement               72      6      6      6      4      0      0     15      0      0
+  imo_1992_p1                                    stage 1, round 1        262      0      0     13      6      3      0    110     12      0
+  imo_2019_p1                                    sketch + gaps           279      7      7     10      7      0      0     64      9      0
+  mathd_numbertheory_321                         refinement                2      0      0      1      0      0      0      0      0      0
+  mathd_numbertheory_353                         sketch + gaps            87      7      7      5      4      0      0     11      1      0
+  mathd_numbertheory_427                         sketch + gaps           110      6      6      6      4      0      0     29      7      0
+  mathd_numbertheory_552                         refinement              131      0      0      7      5      0      0     50      2      0
+  numbertheory_2pownm1prime_nprime               sketch + gaps           133      4      4      9      4      2      0     45      3      0
+
+Problems of plan-kimi:
+  problem                                        step                  lines    aux   gaps    top  facts obtain    set  haves  cases   calc
+  algebra_apbmpcneq0_aeq0anbeq0anceq0            sketch + gaps           362     10     10      6      5      0      0    111      2      4
+  algebra_ineq_nto1onlt2m1on                     stage 1, round 1         35      0      0      3      0      0      0     12      1      0
+  amc12a_2021_p19                                sketch + gaps           333      3      3      7      5      0      0     98     14      0
+  imo_1992_p1                                    stage 1, round 1        236      0      0     13      6      3      0    118     10      0
+  mathd_algebra_320                              refinement              102      0      0     13      8      1      0     40      3      1
+  mathd_numbertheory_321                         refinement                3      0      0      2      0      0      0      0      0      0
+  mathd_numbertheory_353                         sketch + gaps            86      5      5      4      3      0      0     16      1      3
+  mathd_numbertheory_552                         stage 1, round 4        109      0      0      5      3      0      0     32      2      0
+  numbertheory_3pow2pownm1mod2pownp3eq2pownp2    sketch + gaps           154      3      3      6      3      2      0     32      6      2
+
+Problems of plan-qwen:
+  problem                                        step                  lines    aux   gaps    top  facts obtain    set  haves  cases   calc
+  algebra_ineq_nto1onlt2m1on                     stage 1, round 1         37      0      0      3      0      0      0     13      1      0
+  amc12b_2020_p21                                refinement              264      0      0      3      1      0      0     99      1      0
+  imo_1965_p2                                    sketch + gaps           266      5      5      5      4      0      0     65     24      0
+  mathd_numbertheory_321                         stage 1, round 4          5      0      0      2      0      0      0      0      0      0
+  mathd_numbertheory_552                         stage 1, round 3         84      0      0      7      5      0      0     30      1      0
+  numbertheory_2pownm1prime_nprime               stage 1, round 2        129      0      0      5      1      0      0     56      3      0
+
+Problems of goedel-sc:
+  problem                                        step                  lines    aux   gaps    top  facts obtain    set  haves  cases   calc
+  amc12a_2008_p25                                stage 1, round 1        286      0      0     12     11      0      0     89      2      8
+  amc12a_2021_p19                                stage 1, first round    309      0      0      5      4      0      0    120      4      0
+  imo_1965_p2                                    stage 1, first round    304      0      0      6      5      0      0    173     12      0
+  mathd_numbertheory_321                         stage 1, round 2         10      0      0      4      3      0      0      3      0      0
+  mathd_numbertheory_552                         stage 1, round 3        128      0      0      7      6      0      0     43      5      0

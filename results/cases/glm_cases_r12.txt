@@ -1,0 +1,583 @@
+==== later-stage cases of qedai-glm: 7 problems ====
+  run: /home/USER/QEDAI/benchmark_results/minif2f/compare-test/qedai-glm (244 records)
+  baseline: /home/USER/QEDAI/benchmark_results/minif2f/compare-test-selfcorrect-glm-r12/alone-glm (244 records)
+  context: 30 other arms under /home/USER/QEDAI/benchmark_results/minif2f, /home/USER/QEDAI-v2/benchmark_results/minif2f
+
+  problem                                                    step                                s rounds  sk valid  gaps prvd baseline               others
+  algebra_2varlineareq_fp3zeq11_3tfm1m5zeqn68_feqn10_zeq7    2 sketch + gap proofs             561      2    2/5       6/6     1 whole proof, after 1 13/14
+  induction_12dvd4expnp1p20                                  2 sketch + gap proofs            1541      2    5/9       6/6     unsolved               13/15
+  mathd_algebra_141                                          2 sketch + gap proofs             645      2    3/12      7/7     1 whole proof, after 3 13/14
+  mathd_algebra_33                                           2 sketch + gap proofs             981      2    4/14     12/12    1 whole proof, after 1 13/14
+  mathd_numbertheory_229                                     2 sketch + gap proofs            1202      2    3/13     12/14    1 whole proof, first r 13/14
+  mathd_numbertheory_239                                     2 sketch + gap proofs             690      2    4/8       5/5     unsolved               13/14
+  mathd_numbertheory_435                                     2 sketch + gap proofs             666      2    3/4       5/5     1 whole proof, after 4 13/15
+
+---- algebra_2varlineareq_fp3zeq11_3tfm1m5zeqn68_feqn10_zeq7 | algebra | 2 sketch + gap proofs | 561 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_glm_4_6_lean_checks 24, prover_glm_4_6_samples 24, seconds 248, verification_calls 24
+  sketch: sketches written 5, Lean-checked 2, Lean-valid 2, gaps 6, gaps proved 6, gap samples 40, gap Lean checks 38, final checks 1
+  accepted proof: 78 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem algebra_2varlineareq_fp3zeq11_3tfm1m5zeqn68_feqn10_zeq7 (the sketch as assembled):
+    | theorem algebra_2varlineareq_fp3zeq11_3tfm1m5zeqn68_feqn10_zeq7 (f z : ℂ) (h₀ : f + 3 * z = 11)
+    |     (h₁ : 3 * (f - 1) - 5 * z = -68) : f = -10 ∧ z = 7 := by
+    |   have h₂ : 3 * f - 5 * z = -65 := by
+    |     (
+    |         calc
+    |           3 * f - 5 * z = (3 * (f - 1) - 5 * z) + 3 := by
+    |             -- The `ring` tactic can prove polynomial identities.
+    |             -- Here it proves `3*f - 5*z = ((3*(f-1)) - 5*z) + 3`.
+    |             -- This simplifies to proving `3*f = 3*(f-1) + 3`, which is `3*f = 3*f - 3 + 3`.
+    |             ring
+    |           _ = -68 + 3 := by rw [h₁]
+    |           _ = -65 := by norm_num
+    |       )
+    |   have h₃ : 3 * (11 - 3 * z) - 5 * z = -65 := by
+    |     (
+    |         -- First, we need to express f in terms of z using h₀.
+    |         -- From h₀: f + 3 * z = 11, we can rewrite this as f = 11 - 3 * z.
+    |         -- Then we can substitute this expression for f into the left-hand side of the goal.
+    |         -- The left-hand side is 3 * (11 - 3 * z) - 5 * z, which is exactly 3 * f - 5 * z after the substitution.
+    |         -- According to h₂, 3 * f - 5 * z = -65, which is exactly the right-hand side of the goal.
+    |         rw [←h₀] -- Use h₀ to replace 11 with f + 3 * z in the goal.
+    |         -- Now the goal is 3 * (f + 3 * z - 3 * z) - 5 * z = -65.
+    |         simp -- Simplify 3 * z - 3 * z to 0.
+    |         -- Now the goal is 3 * f - 5 * z = -65, which is exactly h₂.
+    |         exact h₂
+    |       )
+    |   have h₄ : 33 - 14 * z = -65 := by
+    |     (
+    |         have h₄ : 33 - 14*z = 3*(11 - 3*z) - 5*z := by
+    |           ring
+    |         exact h₄.symm ▸ h₃
+    |       )
+    |   have h₅ : z = 7 := by
+    |     (
+    |         -- From h₄: 33 - 14z = -65
+    |         -- Subtract 33 from both sides
+    |         have h₅ : -14 * z = -98 := by
+    |           calc
+    |             -14 * z = (33 - 14 * z) - 33 := by ring
+    |             _ = -65 - 33 := by rw [h₄]
+    |             _ = -98 := by norm_num
+    |         -- Divide both sides by -14
+    |         have h₆ : z = 7 := by
+    |           calc
+    |             z = (-14 * z) / -14 := by field_simp
+    |             _ = -98 / -14 := by rw [h₅]
+    |             _ = 7 := by norm_num
+    |         exact h₆
+    |       )
+    |   have h₆ : f = 11 - 3 * z := by
+    |     (
+    |         -- The goal is `f = 11 - 3 * z`.
+    |         -- The hypothesis `h₀` states that `f + 3 * z = 11`.
+    |         -- We can solve the equation in `h₀` for `f`.
+    |         -- Subtracting `3 * z` from both sides of `f + 3 * z = 11` gives `f = 11 - 3 * z`.
+    |         -- This is exactly the goal.
+    |         -- The `eq_sub_of_add_eq` theorem states that if `a + b = c`, then `a = c - b`.
+    |         -- We can apply this theorem directly to the hypothesis `h₀`.
+    |         -- Here, `a` is `f`, `b` is `3 * z`, and `c` is `11`.
+    |         -- `eq_sub_of_add_eq (f) (3 * z) (11)` is the theorem `f + 3 * z = 11 → f = 11 - 3 * z`.
+    | ... (9 more lines)
+  alone-glm-r12: 1 whole proof, after 11 revision rounds, 1730 s, 96 samples
+  other arms: 13 of 14 attempting solved it
+    minif2f:full-qwen30b-goedel32b [classic: unknown]
+    minif2f:compare-test/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-kimina [1 whole proof, first round]
+
+---- induction_12dvd4expnp1p20 | induction | 2 sketch + gap proofs | 1541 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_glm_4_6_lean_checks 24, prover_glm_4_6_samples 24, seconds 586, verification_calls 24
+  sketch: sketches written 9, Lean-checked 6, Lean-valid 5, gaps 6, gaps proved 6, recursive sketches 1, gap samples 48, gap Lean checks 45, final checks 2
+  accepted proof: 56 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem induction_12dvd4expnp1p20 (the sketch as assembled):
+    | theorem induction_12dvd4expnp1p20 (n : ℕ) : 12 ∣ 4 ^ (n + 1) + 20 := by
+    |   have base_case : 12 ∣ 4 ^ (0 + 1) + 20 := by
+    |     (
+    |         -- To prove `12 ∣ ...`, we use `use` to provide the quotient.
+    |         -- We calculate `4 ^ (0 + 1) + 20 = 4 ^ 1 + 20 = 4 + 20 = 24`.
+    |         -- Since `24 / 12 = 2`, we can use `2` as the quotient.
+    |         use 2
+    |         -- The goal is now to prove `4 ^ (0 + 1) + 20 = 12 * 2`.
+    |         -- A single `simp` step can resolve this. It will simplify both sides:
+    |         -- LHS: `4 ^ (0 + 1) + 20` -> `4 ^ 1 + 20` (by `Nat.zero_add`) -> `4 + 20` (by `Nat.pow_one`) -> `24` (by `Nat.add_eq`).
+    |         -- RHS: `12 * 2` -> `24`.
+    |         -- The resulting goal is `24 = 24`, which `rfl` (used by `simp`) closes.
+    |         simp [Nat.pow_one, Nat.zero_add, Nat.mul_eq]
+    |       )
+    |   have inductive_step : ∀ k : ℕ, 12 ∣ 4 ^ (k + 1) + 20 → 12 ∣ 4 ^ (k + 2) + 20 := by
+    |     (
+    |         intro k h
+    |         have step1 : 4 ^ (k + 2) + 20 = 4 * (4 ^ (k + 1) + 20) - 60 := by
+    |           (
+    |               -- Expand the right side using distributive property
+    |               rw [mul_add]
+    |               -- Commute multiplication to match pow_succ pattern
+    |               rw [mul_comm 4 (4 ^ (k + 1))]
+    |               -- Use exponent rule: 4^(k+1) * 4 = 4^(k+2)
+    |               rw [pow_succ]
+    |               -- Simplify the arithmetic: 4*20-60 = 80-60 = 20
+    |               simp
+    |             )
+    |         have step2 : 12 ∣ 4 * (4 ^ (k + 1) + 20) := by
+    |           (
+    |               obtain ⟨m, hm⟩ := h
+    |               use 4 * m
+    |               calc 4 * (4 ^ (k + 1) + 20) = 4 * (12 * m) := by rw [hm]
+    |               _ = 12 * (4 * m) := by ring
+    |             )
+    |         have step3 : 12 ∣ 60 := by
+    |           (
+    |               exact ⟨5, rfl⟩
+    |             )
+    |         have step4 : 12 ∣ 4 * (4 ^ (k + 1) + 20) - 60 := by
+    |           (
+    |               exact dvd_sub step2 (by norm_num : 12 ∣ 60)
+    |             )
+    |         rw [← step1] at step4
+    |         exact step4
+    |       )
+    |   exact Nat.rec base_case inductive_step n
+  alone-glm-r12: unsolved, 3125 s, 104 samples
+  its Lean output, last 15 of 229 lines:
+    > Error Message: unsolved goals
+    > m k : ℕ
+    > hk : 4 ^ m * 4 + 20 = 12 * k
+    > ⊢ 20 + 4 ^ m * 16 = 80 + 4 ^ m * 16 - 60
+    > Error 2:
+    > Corresponding Code:
+    > ```lean4
+    >     rw [h_rewrite]
+    >     -- The goal is now `12 ∣ 4 * (4 ^ (m + 1) + 20) - 60`.
+    >     -- We know `12 ∣ 4 ^ (m + 1) + 20` from the inductive hypothesis `ih`.
+    >     -- By the property `Dvd.dvd.mul_right`, if `d ∣ a` then `d ∣ c * a` for any `c`.
+    >     have h_mul : 12 ∣ 4 * (4 ^ (m + 1) + 20) := Dvd.dvd.mul_right <error>ih 4</error>
+    >     -- We also know that `12 ∣ 60` (since 60 = 12 * 5).
+    > ```
+    > E
+  other arms: 13 of 15 attempting solved it
+    minif2f:full-qwen30b-goedel32b [classic: unknown]
+    minif2f:compare-test/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-kimina [1 whole proof, first round]
+
+---- mathd_algebra_141 | algebra | 2 sketch + gap proofs | 645 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_glm_4_6_lean_checks 24, prover_glm_4_6_samples 24, seconds 339, verification_calls 24
+  sketch: sketches written 12, Lean-checked 6, Lean-valid 3, gaps 7, gaps proved 7, recursive sketches 1, gap samples 43, gap Lean checks 37, final checks 2
+  accepted proof: 65 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem mathd_algebra_141 (the sketch as assembled):
+    | theorem mathd_algebra_141 (a b : ℝ) (h₁ : a * b = 180) (h₂ : 2 * (a + b) = 54) :
+    |     a ^ 2 + b ^ 2 = 369 := by
+    |   have h₃ : a + b = 27 := by
+    |     (
+    |         linarith
+    |       )
+    |   have h₄ : (a + b) ^ 2 = 27 ^ 2 := by
+    |     (
+    |         rw [h₃]
+    |       )
+    |   have h₅ : a ^ 2 + 2 * a * b + b ^ 2 = 729 := by
+    |     (
+    |         -- Rewrite the left-hand side using the identity for (a+b)^2
+    |         rw [← add_sq a b, h₄]
+    |         -- Simplify the right-hand side: 27^2 = 729
+    |         norm_num
+    |       )
+    |   have h₆ : a ^ 2 + b ^ 2 = 729 - 2 * a * b := by
+    |     (
+    |         -- The goal is a direct rearrangement of h₅.
+    |         -- We want to subtract `2 * a * b` from both sides of the equation.
+    |         -- The `sub_eq_of_eq_add` lemma is perfect for this: `x = y + z → x - z = y`.
+    |         -- We will apply this to the equation `h₅`.
+    |         -- Let `x` be `a^2 + 2ab + b^2`, `y` be `a^2 + b^2`, and `z` be `2ab`.
+    |         -- This requires `a^2 + 2ab + b^2 = (a^2 + b^2) + 2ab`, which is true by associativity of addition.
+    |         rw [add_assoc] at h₅
+    |         -- Now `h₅` has the form `a^2 + b^2 + 2ab = 729`.
+    |         -- The goal is `a^2 + b^2 = 729 - 2ab`. We can derive this from `h₅` using algebra.
+    |         -- The `linarith` tactic can solve simple linear equations like this.
+    |         linarith [h₅]
+    |       )
+    |   have h₇ : a ^ 2 + b ^ 2 = 729 - 2 * 180 := by
+    |     (
+    |         have step1 : 2 * a * b = 2 * 180 := by
+    |           (
+    |               -- From h₁ we know a * b = 180
+    |               -- Multiply both sides by 2
+    |               calc 2 * a * b = 2 * (a * b) := by rw [mul_assoc]
+    |                 _ = 2 * 180 := by rw [h₁]
+    |             )
+    |         have step2 : a ^ 2 + b ^ 2 = 729 - 2 * a * b := by
+    |           exact h₆
+    |         have step3 : a ^ 2 + b ^ 2 = 729 - 2 * 180 := by
+    |           rw [step1] at step2
+    |           exact step2
+    |         exact step3
+    |       )
+    |   have h₈ : a ^ 2 + b ^ 2 = 369 := by
+    |     (
+    |         -- From h₇, we have a² + b² = 729 - 2*180
+    |         -- We just need to simplify the right-hand side
+    |         -- Calculate: 729 - 2*180 = 729 - 360 = 369
+    |         rw [h₇]
+    |         norm_num
+    |       )
+    |   exact h₈
+  alone-glm-r12: 1 whole proof, after 3 revision rounds, 949 s, 32 samples
+  other arms: 13 of 14 attempting solved it
+    minif2f:full-qwen30b-goedel32b [classic: unknown]
+    minif2f:compare-test/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-kimina [1 whole proof, first round]
+
+---- mathd_algebra_33 | algebra | 2 sketch + gap proofs | 981 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_glm_4_6_lean_checks 24, prover_glm_4_6_samples 24, seconds 384, verification_calls 24
+  sketch: sketches written 14, Lean-checked 4, Lean-valid 4, gaps 12, gaps proved 12, recursive sketches 2, gap samples 68, gap Lean checks 61, final checks 3
+  accepted proof: 88 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem mathd_algebra_33 (the sketch as assembled):
+    | theorem mathd_algebra_33 (x y z : ℝ) (h₀ : x ≠ 0) (h₁ : 2 * x = 5 * y) (h₂ : 7 * y = 10 * z) :
+    |     z / x = 7 / 25 := by
+    |   have h₃ : y = (2 / 5) * x := by
+    |     (
+    |         have step1 : y = (2 * x) / 5 := by
+    |           (
+    |               -- We want to prove `y = 2 * x / 5`. This is equivalent to `5 * y = 2 * x`.
+    |               -- The hypothesis `h₁` is exactly `2 * x = 5 * y`.
+    |               -- So the goal is just the reverse of `h₁`.
+    |               -- We can use `symm` to rewrite `h₁` to `5 * y = 2 * x`.
+    |               -- Or, more directly, we can rewrite the goal using `h₁`.
+    |               -- Let's rewrite the goal `y = 2 * x / 5` by multiplying both sides by 5.
+    |               -- This gives `5 * y = 2 * x`, which is `h₁` reversed.
+    |               -- The `rw` tactic can do this directly.
+    |               rw [h₁]
+    |               -- Now the goal is `y = (5 * y) / 5`.
+    |               -- This simplifies to `y = y`, which is true by `rfl`.
+    |               -- The `simp` tactic can perform this simplification.
+    |               simp
+    |             )
+    |         have step2 : (2 * x) / 5 = 2 / 5 * x := by
+    |           (
+    |               rw [← div_mul_eq_mul_div]
+    |             )
+    |         exact step1.trans step2
+    |       )
+    |   have h₄ : z = (7 / 10) * y := by
+    |     (
+    |         have step1 : 10 * z = 7 * y := by
+    |           (
+    |               exact h₂.symm
+    |             )
+    |         have step2 : z = (7 * y) / 10 := by
+    |           (
+    |               rw [← step1]
+    |               field_simp
+    |             )
+    |         have step3 : (7 * y) / 10 = 7 / 10 * y := by
+    |           (
+    |               ring
+    |             )
+    |         have step4 : z = 7 / 10 * y := by
+    |           (
+    |               exact Eq.trans step2 step3
+    |             )
+    |         exact step4
+    |       )
+    |   have h₅ : z = (7 / 10) * ((2 / 5) * x) := by
+    |     (
+    |         -- Given h₄: z = 7/10 * y
+    |         -- and h₃: y = 2/5 * x
+    |         -- We can substitute h₃ into h₄
+    |         rw [h₃] at h₄
+    |         -- This gives us the desired result
+    |         exact h₄
+    |       )
+    |   have h₆ : z = (14 / 50) * x := by
+    |     (
+    |         -- We want to prove z = 14/50 * x.
+    |         -- The hypothesis h₅ gives us a formula for z in terms of x.
+    | ... (19 more lines)
+  alone-glm-r12: 1 whole proof, after 1 revision round, 329 s, 16 samples
+  other arms: 13 of 14 attempting solved it
+    minif2f:full-qwen30b-goedel32b [classic: unknown]
+    minif2f:compare-test/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-kimina [1 whole proof, first round]
+
+---- mathd_numbertheory_229 | number_theory | 2 sketch + gap proofs | 1202 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_glm_4_6_lean_checks 24, prover_glm_4_6_samples 24, seconds 212, verification_calls 24
+  sketch: sketches written 13, Lean-checked 9, Lean-valid 3, gaps 14, gaps proved 12, recursive sketches 1, gap samples 87, gap Lean checks 79, final checks 2
+  accepted proof: 90 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem mathd_numbertheory_229 (the sketch as assembled):
+    | theorem mathd_numbertheory_229 : 5 ^ 30 % 7 = 1 := by
+    |   have h1 : 5 % 7 = 5 := by
+    |     (
+    |         decide
+    |       )
+    |   have h2 : 5 ^ 2 % 7 = 4 := by
+    |     (
+    |         norm_num
+    |       )
+    |   have h3 : 5 ^ 3 % 7 = 6 := by
+    |     (
+    |         norm_num
+    |       )
+    |   have h4 : 5 ^ 6 % 7 = 1 := by
+    |     (
+    |         -- The goal is `Nat.ModEq`. `norm_num` can solve this directly.
+    |         norm_num
+    |       )
+    |   have h5 : 5 ^ 30 % 7 = (5 ^ 6) ^ 5 % 7 := by
+    |     (
+    |         have : (5 ^ 30 : ℕ) = (5 ^ 6) ^ 5 := by
+    |           -- Apply power rule: a^(b*c) = (a^b)^c
+    |           rw [←pow_mul, Nat.mul_comm]
+    |         -- The congruence follows directly from the equality of the numerators
+    |         congr
+    |       )
+    |   have h6 : (5 ^ 6) ^ 5 % 7 = 1 ^ 5 % 7 := by
+    |     (
+    |         have h1 : 5 ^ 6 % 7 = 1 % 7 := by
+    |           (
+    |               -- Simplify the right side first
+    |               have h1 : 1 % 7 = 1 := by norm_num
+    |               -- Now compute 5^6 % 7 step by step
+    |               have h2 : 5 ^ 2 % 7 = 25 % 7 := by rfl
+    |               have h3 : 25 % 7 = 4 := by norm_num
+    |               have h4 : 5 ^ 4 % 7 = (5 ^ 2) ^ 2 % 7 := by rfl
+    |               have h5 : (5 ^ 2) ^ 2 % 7 = 4 ^ 2 % 7 := by simp [h2, h3]
+    |               have h6 : 4 ^ 2 % 7 = 16 % 7 := by rfl
+    |               have h7 : 16 % 7 = 2 := by norm_num
+    |               have h8 : 5 ^ 6 % 7 = (5 ^ 4) * (5 ^ 2) % 7 := by rfl
+    |               have h9 : (5 ^ 4) * (5 ^ 2) % 7 = 2 * 4 % 7 := by simp [h4, h5, h6, h7, h2, h3]
+    |               have h10 : 2 * 4 % 7 = 8 % 7 := by rfl
+    |               have h11 : 8 % 7 = 1 := by norm_num
+    |               -- Now chain all these equalities together
+    |               exact (calc
+    |                 5 ^ 6 % 7 = (5 ^ 4) * (5 ^ 2) % 7 := h8
+    |                 _ = 2 * 4 % 7 := h9
+    |                 _ = 8 % 7 := h10
+    |                 _ = 1 := h11
+    |                 _ = 1 % 7 := h1.symm)
+    |             )
+    |         have h2 : (5 ^ 6) ^ 5 % 7 = (5 ^ 6 % 7) ^ 5 % 7 := by
+    |           (
+    |               rw [Nat.pow_mod]
+    |             )
+    |         have h3 : (5 ^ 6 % 7) ^ 5 % 7 = (1 % 7) ^ 5 % 7 := by
+    |           (
+    |               -- We can prove this by showing that 5^6 is congruent to 1 modulo 7.
+    |               have h_congr : 5 ^ 6 % 7 = 1 % 7 := by
+    |                 -- Fermat's Little Theorem states that if p is a prime, then for any integer a
+    | ... (21 more lines)
+  alone-glm-r12: 1 whole proof, first round, 202 s, 7 samples
+  other arms: 13 of 14 attempting solved it
+    minif2f:full-qwen30b-goedel32b [classic: unknown]
+    minif2f:compare-test/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-kimina [1 whole proof, first round]
+
+---- mathd_numbertheory_239 | number_theory | 2 sketch + gap proofs | 690 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_glm_4_6_lean_checks 24, prover_glm_4_6_samples 24, seconds 227, verification_calls 24
+  sketch: sketches written 8, Lean-checked 5, Lean-valid 4, gaps 5, gaps proved 5, recursive sketches 1, gap samples 31, gap Lean checks 28, final checks 2
+  accepted proof: 46 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem mathd_numbertheory_239 (the sketch as assembled):
+    | theorem mathd_numbertheory_239 : (∑ k ∈ Finset.Icc 1 12, k) % 4 = 2 := by
+    |   have h_sum : ∑ k ∈ Finset.Icc 1 12, k = 78 := by
+    |     (
+    |         have step1 : ∑ k ∈ Finset.Icc 1 12, k = ∑ k ∈ Finset.range 13, k := by
+    |           (
+    |               -- The right-hand side sum is over the set {0, 1, ..., 12}.
+    |               -- This set can be constructed by `cons`-ing 0 onto the set {1, ..., 12}, which is `Finset.Icc 1 12`.
+    |               -- We first establish this equality of the two Finsets.
+    |               have h_range : Finset.range 13 = Finset.cons 0 (Finset.Icc 1 12) (by simp) := by
+    |                 -- Two finsets are equal if and only if they have the same elements.
+    |                 ext k
+    |                 -- Unfold the definitions of membership for `range`, `cons`, and `Icc`.
+    |                 simp [Finset.mem_range, Finset.mem_cons, Finset.mem_Icc]
+    |                 -- The resulting goal is a simple statement about natural numbers, which `omega` can solve.
+    |                 omega
+    |               -- Rewrite the goal using the equality of the Finsets.
+    |               rw [h_range]
+    |               -- Apply the lemma `Finset.sum_cons`, which separates the first element of a `cons` set from the sum.
+    |               rw [Finset.sum_cons]
+    |               -- Simplify the result, which involves `0 + ...`.
+    |               simp
+    |             )
+    |         have step2 : ∑ k ∈ Finset.range 13, k = 13 * 12 / 2 := by
+    |           (
+    |               simp [Finset.sum_range_id]
+    |             )
+    |         have step3 : 13 * 12 / 2 = 78 := by
+    |           (
+    |               norm_num
+    |             )
+    |         rw [step1, step2, step3]
+    |       )
+    |   have h_mod : 78 % 4 = 2 := by
+    |     (
+    |         norm_num
+    |       )
+    |   rw [h_sum, h_mod]
+  alone-glm-r12: unsolved, 3300 s, 88 samples
+  its Lean output, last 15 of 202 lines:
+    > open BigOperators Real Nat Topology Rat
+    > /-- Determine the modulo 4 remainder of the following sum: $$ 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12. $$ Show that it is 2.-/
+    > theorem mathd_numbertheory_239 : (∑ k ∈ Finset.Icc 1 12, k) % 4 = 2 := <error>by</error>
+    >   -- The sum of numbers from `a` to `b` can be computed using `Finset.sum_Icc'`.
+    > ```
+    > Error Message: unsolved goals
+    > ⊢ (∑ k ∈ Finset.Icc 1 12, k) % 4 = 2
+    > [WholeProof:round11:sample0] model_error: abandoned (round ended or time budget exhausted)
+    > [WholeProof:round11:sample1] model_error: abandoned (round ended or time budget exhausted)
+    > [WholeProof:round11:sample2] model_error: abandoned (round ended or time budget exhausted)
+    > [WholeProof:round11:sample3] model_error: abandoned (round ended or time budget exhausted)
+    > [WholeProof:round11:sample4] model_error: abandoned (round ended or time budget exhausted)
+    > [WholeProof:round11:sample5] model_error: abandoned (round ended or time budget exhausted)
+    > [WholeProof:round11:sample6] model_error: abandoned (round ended or time budget exhausted)
+    > [WholeProof:round11:sample7] model_error: abandoned (round ended or time budget exhausted)
+  other arms: 13 of 14 attempting solved it
+    minif2f:full-qwen30b-goedel32b [classic: unknown]
+    minif2f:compare-test/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-kimina [1 whole proof, first round]
+
+---- mathd_numbertheory_435 | number_theory | 2 sketch + gap proofs | 666 s
+  stage 1: 2 revision rounds, 24 samples, 0 cut-off replies
+  stage-1 telemetry: calls 1, prover_glm_4_6_lean_checks 24, prover_glm_4_6_samples 24, seconds 340, verification_calls 24
+  sketch: sketches written 4, Lean-checked 3, Lean-valid 3, gaps 5, gaps proved 5, gap samples 40, gap Lean checks 39, final checks 1
+  accepted proof: 82 lines, 0 gap lemmas, 0 other auxiliary declarations
+  root theorem mathd_numbertheory_435 (the sketch as assembled):
+    | theorem mathd_numbertheory_435 (k : ℕ) (h₀ : 0 < k) (h₁ : ∀ n, Nat.gcd (6 * n + k) (6 * n + 3) = 1)
+    |     (h₂ : ∀ n, Nat.gcd (6 * n + k) (6 * n + 2) = 1) (h₃ : ∀ n, Nat.gcd (6 * n + k) (6 * n + 1) = 1) :
+    |     5 ≤ k := by
+    |   have step1 : k ≠ 1 := by
+    |     (
+    |         intro hk
+    |         -- We'll derive a contradiction from k = 1
+    |         have contradiction := h₃ 1
+    |         -- When n = 1, we have gcd(6*1 + k, 6*1 + 1) = 1
+    |         -- If k = 1, this becomes gcd(7, 7) = 1, which is false
+    |         rw [hk] at contradiction
+    |         -- Now contradiction says gcd(7, 7) = 1
+    |         have h : (7).gcd 7 = 7 := Nat.gcd_self 7
+    |         -- But we know gcd(7, 7) = 7, not 1
+    |         contradiction
+    |         -- This contradiction shows k ≠ 1
+    |       )
+    |   have step2 : k ≠ 2 := by
+    |     (
+    |         intro h_eq_two
+    |         have h_contradiction := h₂ 0
+    |         rw [h_eq_two, mul_zero, zero_add] at h_contradiction
+    |         norm_num at h_contradiction
+    |       )
+    |   have step3 : k ≠ 3 := by
+    |     (
+    |         intro hk
+    |         -- Apply h₁ with n = 0
+    |         have h := h₁ 0
+    |         -- With k = 3 and n = 0, we have (6*0 + 3).gcd(6*0 + 3) = 3.gcd(3) = 3
+    |         -- But h₁ says this should equal 1, which is a contradiction
+    |         rw [hk, Nat.mul_zero, zero_add] at h
+    |         -- Now h is 3.gcd(3) = 1
+    |         -- But 3.gcd(3) = 3, so this is a contradiction
+    |         have h' : (3 : ℕ).gcd 3 = 3 := gcd_self 3
+    |         -- Replace the left side of h with 3
+    |         rw [h'] at h
+    |         -- Now h is 3 = 1, which is false
+    |         exact absurd h (by decide)
+    |       )
+    |   have step4 : k ≠ 4 := by
+    |     (
+    |         intro h_k_eq_4
+    |         specialize h₂ 0
+    |         rw [h_k_eq_4] at h₂
+    |         norm_num at h₂
+    |       )
+    |   have step5 : 5 ≤ k := by
+    |     (
+    |         -- We want to show that k ≥ 5.
+    |         -- A standard way to prove this is to assume the opposite, i.e., k < 5, and derive a contradiction.
+    |         by_contra h_k_lt_5
+    |         -- The goal now is False.
+    |         -- We have h_k_lt_5 : ¬5 ≤ k, which is equivalent to k < 5.
+    |         -- We also have h₀ : 0 < k.
+    |         -- Combining these, we know that k is a natural number strictly between 0 and 5.
+    |         -- Therefore, k must be 1, 2, 3, or 4.
+    |         -- The `interval_cases` tactic automates this reasoning. It will generate a subgoal for each
+    |         -- possible value of k, with the variable k substituted by that value.
+    |         interval_cases k using h₀, h_k_lt_5
+    | ... (13 more lines)
+  alone-glm-r12: 1 whole proof, after 4 revision rounds, 3189 s, 35 samples
+  other arms: 13 of 15 attempting solved it
+    minif2f:full-qwen30b-goedel32b [classic: unknown]
+    minif2f:compare-test/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-matched/alone-kimina [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-full/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-kimina [1 whole proof, first round]
+    minif2f:compare-test-v2-qwen/qedai-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-goedel [1 whole proof, first round]
+    minif2f:compare-test-selfcorrect-r4/alone-kimina [1 whole proof, first round]

@@ -1,0 +1,3 @@
+[submodule "external/QED_LEAF"]
+	path = external/QED_LEAF
+	url = https://github.com/vaibhav-baj/QED_LEAF.git

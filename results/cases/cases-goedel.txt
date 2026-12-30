@@ -1,0 +1,1434 @@
+==== case dump: v2 against selfcorrect ====
+  v2: 244 problems; selfcorrect: 244 problems; 244 in common
+
+A. Only v2 solved, by a stage after step 1: 4 problems
+---- aime_1987_p5 | 2 sketch + gap proofs | 3257 s | step 1: 2 fixing rounds, 16 samples
+  sketch: sketches 8, Lean-valid 3, gaps 5, proved 5
+  selfcorrect: step 1 failed, later stages did not run, step 1: 0 fixing rounds, 0 samples
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | theorem qedai_hole_2 (x y : ℤ) (h₀ : y ^ 2 + 3 * (x ^ 2 * y ^ 2) = 30 * x ^ 2 + 517) :
+  |   3 * x ^ 2 * (y ^ 2 - 10) = 517 - y ^ 2 := by
+  |   have h₁ : y ^ 2 + 3 * (x ^ 2 * y ^ 2) - 30 * x ^ 2 = 517 := by
+  |     have h₁₁ : y ^ 2 + 3 * (x ^ 2 * y ^ 2) - 30 * x ^ 2 = 517 := by
+  |       linarith
+  |     exact h₁₁
+  |   
+  |   have h₂ : y ^ 2 + 3 * x ^ 2 * (y ^ 2 - 10) = 517 := by
+  |     have h₂₁ : y ^ 2 + 3 * x ^ 2 * (y ^ 2 - 10) = y ^ 2 + 3 * (x ^ 2 * y ^ 2) - 30 * x ^ 2 := by
+  |       ring
+  |     rw [h₂₁]
+  |     linarith
+  |   
+  |   have h₃ : 3 * x ^ 2 * (y ^ 2 - 10) = 517 - y ^ 2 := by
+  |     have h₃₁ : 3 * x ^ 2 * (y ^ 2 - 10) = 517 - y ^ 2 := by
+  |       linarith
+  |     exact h₃₁
+  |   
+  |   exact h₃
+  | 
+  | theorem qedai_hole_3 (x y : ℤ) (h₀ : y ^ 2 + 3 * (x ^ 2 * y ^ 2) = 30 * x ^ 2 + 517)
+  |   (h₁ : 3 * x ^ 2 * (y ^ 2 - 10) = 517 - y ^ 2) : y ^ 2 ≠ 10 := by
+  |   have h_main : y ^ 2 ≠ 10 := by
+  |     intro h
+  |     have h₂ : y ^ 2 = 10 := h
+  |     have h₃ : y ^ 2 + 3 * (x ^ 2 * y ^ 2) = 30 * x ^ 2 + 517 := h₀
+  |     rw [h₂] at h₃
+  |     ring_nf at h₃
+  |     <;> omega
+  |   exact h_main
+  | 
+  | theorem qedai_hole_4 (x y : ℤ) (h₀ : y ^ 2 + 3 * (x ^ 2 * y ^ 2) = 30 * x ^ 2 + 517)
+  |   (h₁ : 3 * x ^ 2 * (y ^ 2 - 10) = 517 - y ^ 2) (h₂ : y ^ 2 ≠ 10) : y ^ 2 ≥ 10 := by
+  |   have h_main : y ^ 2 ≥ 10 := by
+  |     by_contra! h
+  |     have h₃ : y ^ 2 ≤ 9 := by
+  |       have h₄ : y ^ 2 < 10 := by linarith
+  |       have h₅ : y ^ 2 ≤ 9 := by
+  |         -- Since y² is an integer and y² < 10, y² ≤ 9
+  |         have h₆ : y ^ 2 ≤ 9 := by
+  |           by_contra! h₇
+  |           have h₈ : y ^ 2 ≥ 10 := by linarith
+  |           linarith
+  |         exact h₆
+  |       exact h₅
+  |     have h₄ : (y ^ 2 : ℤ) - 10 ≤ -1 := by
+  |       have h₅ : (y ^ 2 : ℤ) ≤ 9 := by exact_mod_cast h₃
+  |       linarith
+  |     have h₅ : 3 * x ^ 2 * (y ^ 2 - 10) ≤ 0 := by
+  |       have h₆ : (x : ℤ) ^ 2 ≥ 0 := by nlinarith
+  |       have h₇ : (y : ℤ) ^ 2 - 10 ≤ -1 := by exact_mod_cast h₄
+  |       have h₈ : 3 * (x : ℤ) ^ 2 ≥ 0 := by nlinarith
+  |       nlinarith
+  | ... (176 more lines)
+---- mathd_algebra_208 | 3 refinement: model repair | 4803 s | step 1: 1 fixing round, 8 samples
+  sketch: sketches 12, Lean-valid 4, gaps 12, refuted 2
+  refinement: candidates 3, model rounds 1, model verified 1
+  selfcorrect: step 1 failed, later stages did not run, step 1: 0 fixing rounds, 7 samples
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- What is the value of $\sqrt{1,\!000,\!000} - \sqrt[3]{1,\!000,\!000}$? Show that it is 900.-/
+  | 
+  | theorem mathd_algebra_208 : Real.sqrt 1000000 - 1000000 ^ ((1 : ℝ) / 3) = 900 := by
+  |   have h_sqrt : Real.sqrt 1000000 = 1000 := by
+  |     have h₁ : Real.sqrt 1000000 = 1000 := by
+  |       rw [show (1000000 : ℝ) = (1000 : ℝ) ^ 2 by norm_num]
+  |       rw [Real.sqrt_sq (by positivity)]
+  |       <;> norm_num
+  |     exact h₁
+  |   
+  |   have h_cbrt : (1000000 : ℝ) ^ ((1 : ℝ) / 3) = 100 := by
+  |     have h₁ : (100 : ℝ) > 0 := by norm_num
+  |     have h₂ : (100 : ℝ) ^ 3 = (1000000 : ℝ) := by norm_num
+  |     have h₃ : (1000000 : ℝ) > 0 := by norm_num
+  |     -- Use the property of real powers to show that 1000000^(1/3) = 100
+  |     have h₄ : (1000000 : ℝ) ^ ((1 : ℝ) / 3) = 100 := by
+  |       -- Use the fact that 100^3 = 1000000 to deduce that 1000000^(1/3) = 100
+  |       have h₅ : Real.log ((1000000 : ℝ) ^ ((1 : ℝ) / 3)) = Real.log 100 := by
+  |         -- Use the logarithm to simplify the expression
+  |         have h₅₁ : Real.log ((1000000 : ℝ) ^ ((1 : ℝ) / 3)) = ((1 : ℝ) / 3) * Real.log (1000000 : ℝ) := by
+  |           rw [Real.log_rpow (by positivity)]
+  |         rw [h₅₁]
+  |         have h₅₂ : Real.log (1000000 : ℝ) = Real.log (100 ^ 3) := by norm_num
+  |         rw [h₅₂]
+  |         have h₅₃ : Real.log (100 ^ 3) = 3 * Real.log 100 := by
+  |           rw [Real.log_pow] <;> norm_num
+  |         rw [h₅₃]
+  |         have h₅₄ : ((1 : ℝ) / 3) * (3 * Real.log 100) = Real.log 100 := by
+  |           ring
+  |         rw [h₅₄]
+  |       -- Use the injectivity of the logarithm to conclude the proof
+  |       have h₆ : (1000000 : ℝ) ^ ((1 : ℝ) / 3) > 0 := by positivity
+  |       have h₇ : (100 : ℝ) > 0 := by positivity
+  |       have h₈ : Real.log ((1000000 : ℝ) ^ ((1 : ℝ) / 3)) = Real.log 100 := by
+  |         exact h₅
+  |       have h₉ : (1000000 : ℝ) ^ ((1 : ℝ) / 3) = 100 := by
+  |         apply Real.log_injOn_pos (Set.mem_Ioi.mpr h₆) (Set.mem_Ioi.mpr h₇)
+  |         linarith
+  |       exact h₉
+  |     exact h₄
+  |   
+  |   have h_main : Real.sqrt 1000000 - 1000000 ^ ((1 : ℝ) / 3) = 900 := by
+  |     rw [h_sqrt, h_cbrt]
+  |     <;> norm_num
+  |     <;>
+  |     linarith
+  |   
+  |   rw [h_main]
+  |   <;> norm_num
+---- mathd_numbertheory_293 | 2 sketch + gap proofs (gap search used) | 3549 s | step 1: 1 fixing round, 14 samples
+  sketch: sketches 12, Lean-valid 3, gaps 2, proved 2, by search 2
+  selfcorrect: step 1 failed, later stages did not run, step 1: 4 fixing rounds, 35 samples
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | theorem qedai_hole_1 (n : ℕ) (h₀ : n ≤ 9) (h₁ : 11 ∣ 20 * 100 + 10 * n + 7) : n % 11 = 5 := by
+  |   omega
+  | 
+  | theorem qedai_hole_2 (n : ℕ) (h₀ : n ≤ 9) (h₁ : 11 ∣ 20 * 100 + 10 * n + 7) (h_mod : n % 11 = 5) : n = 5 := by
+  |   omega
+  | 
+  | /-- What digit must be placed in the blank to make the four-digit integer $20\_7$ a multiple of 11? Show that it is 5.-/
+  | 
+  | theorem mathd_numbertheory_293 (n : ℕ) (h₀ : n ≤ 9) (h₁ : 11 ∣ 20 * 100 + 10 * n + 7) : n = 5 := by
+  |   -- Step 1: Simplify the divisibility condition to show that n ≡ 5 (mod 11)
+  |   have h_mod : n % 11 = 5 := by
+  |     (
+  |         exact qedai_hole_1 n h₀ h₁
+  |       )
+  |   
+  |   -- Step 2: Use the modular constraint and the bound n ≤ 9 to deduce n = 5
+  |   have h_final : n = 5 := by
+  |     (
+  |         exact qedai_hole_2 n h₀ h₁ h_mod
+  |       )
+  |   
+  |   exact h_final
+---- numbertheory_fxeq4powxp6powxp9powx_f2powmdvdf2pown | 3 refinement: model repair | 4922 s | step 1: 1 fixing round, 8 samples, 2 cut-off replies
+  sketch: sketches 8, Lean-valid 4, gaps 5, proved 2, refuted 1
+  refinement: candidates 4, model rounds 1, model verified 1
+  selfcorrect: step 1 failed, later stages did not run, step 1: 1 fixing round, 8 samples, 1 cut-off replies
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Let $f(x) = 4^x + 6^x + 9^x$. Show that if $m$ and $n$ are positive integers with $m \leq n$, then $f(2^m)$ divides $f(2^n)$.-/
+  | 
+  | theorem numbertheory_fxeq4powxp6powxp9powx_f2powmdvdf2pown (m n : ℕ) (f : ℕ → ℕ)
+  |     (h₀ : ∀ x, f x = 4 ^ x + 6 ^ x + 9 ^ x) (h₁ : 0 < m ∧ 0 < n) (h₂ : m ≤ n) :
+  |     f (2 ^ m) ∣ f (2 ^ n) := by
+  |   have h_main : ∀ (k : ℕ), f (2 ^ k) ∣ f (2 ^ (k + 1)) := by
+  |     intro k
+  |     have h₁ : f (2 ^ (k + 1)) = (4 : ℕ) ^ (2 ^ (k + 1)) + (6 : ℕ) ^ (2 ^ (k + 1)) + (9 : ℕ) ^ (2 ^ (k + 1)) := by
+  |       rw [h₀]
+  |       <;> simp [pow_add, pow_mul]
+  |     have h₂ : f (2 ^ k) = (4 : ℕ) ^ (2 ^ k) + (6 : ℕ) ^ (2 ^ k) + (9 : ℕ) ^ (2 ^ k) := by
+  |       rw [h₀]
+  |       <;> simp [pow_add, pow_mul]
+  |     rw [h₁, h₂]
+  |     -- Define A and B as in the proof sketch
+  |     set A : ℕ := 2 ^ (2 ^ k)
+  |     set B : ℕ := 3 ^ (2 ^ k)
+  |     have h₃ : (4 : ℕ) ^ (2 ^ k) = A ^ 2 := by
+  |       calc
+  |         (4 : ℕ) ^ (2 ^ k) = (2 ^ 2) ^ (2 ^ k) := by norm_num
+  |         _ = 2 ^ (2 * (2 ^ k)) := by
+  |           rw [← pow_mul]
+  |           <;> ring_nf
+  |         _ = (2 ^ (2 ^ k)) ^ 2 := by
+  |           rw [show 2 * (2 ^ k) = (2 ^ k) + (2 ^ k) by ring]
+  |           rw [pow_add]
+  |           <;> ring_nf
+  |           <;> simp [pow_mul]
+  |           <;> ring_nf
+  |         _ = A ^ 2 := by
+  |           simp [A]
+  |           <;> ring_nf
+  |     have h₄ : (6 : ℕ) ^ (2 ^ k) = A * B := by
+  |       calc
+  |         (6 : ℕ) ^ (2 ^ k) = (2 * 3) ^ (2 ^ k) := by norm_num
+  |         _ = 2 ^ (2 ^ k) * 3 ^ (2 ^ k) := by
+  |           rw [mul_pow]
+  |           <;> simp [pow_mul]
+  |         _ = A * B := by
+  |           simp [A, B]
+  |           <;> ring_nf
+  |     have h₅ : (9 : ℕ) ^ (2 ^ k) = B ^ 2 := by
+  |       calc
+  |         (9 : ℕ) ^ (2 ^ k) = (3 ^ 2) ^ (2 ^ k) := by norm_num
+  |         _ = 3 ^ (2 * (2 ^ k)) := by
+  |           rw [← pow_mul]
+  |           <;> ring_nf
+  |         _ = (3 ^ (2 ^ k)) ^ 2 := by
+  |           rw [show 2 * (2 ^ k) = (2 ^ k) + (2 ^ k) by ring]
+  |           rw [pow_add]
+  |           <;> ring_nf
+  |           <;> simp [pow_mul]
+  |           <;> ring_nf
+  | ... (209 more lines)
+
+B. Only v2 solved, in step 1 (same code as the baseline: run-to-run noise): 9
+  aime_1983_p3                                       1 whole proof, after 1 fixing round        906 s
+  aime_1990_p4                                       1 whole proof, after 1 fixing round       1244 s
+  algebra_9onxpypzleqsum2onxpy                       1 whole proof, after 2 fixing rounds      1251 s
+  algebra_amgm_sum1toneqn_prod1tonleq1               1 whole proof, first round                 313 s
+  algebra_ineq_nto1onlt2m1on                         1 whole proof, after 1 fixing round        829 s
+  amc12a_2020_p7                                     1 whole proof, first round                 177 s
+  amc12b_2002_p7                                     1 whole proof, first round                1595 s
+  imo_1983_p6                                        1 whole proof, first round                2005 s
+  mathd_algebra_184                                  1 whole proof, after 1 fixing round       2381 s
+
+C. Only selfcorrect solved: 18 problems
+---- amc12_2000_p6 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 266 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Two different prime numbers between $4$ and $18$ are chosen. When their sum is subtracted from their product, which of the following numbers could be obtained?
+  | 
+  | $\textbf{(A)}\ 22 \qquad\textbf{(B)}\ 60 \qquad\textbf{(C)}\ 119 \qquad\textbf{(D)}\ 180 \qquad\textbf{(E)}\ 231$ Show that it is \textbf{(C) }119.-/
+  | 
+  | theorem amc12_2000_p6 (p q : ℕ) (h₀ : Nat.Prime p ∧ Nat.Prime q) (h₁ : 4 ≤ p ∧ p ≤ 18)
+  |     (h₂ : 4 ≤ q ∧ q ≤ 18) : ↑p * ↑q - (↑p + ↑q) ≠ (194 : ℕ) := by
+  |   have h₃ : p ≥ 4 := by
+  |     linarith
+  |   
+  |   have h₄ : q ≥ 4 := by
+  |     linarith
+  |   
+  |   have h₅ : p % 2 = 1 := by
+  |     have h₅₁ : Nat.Prime p := h₀.1
+  |     have h₅₂ : p ≥ 4 := h₃
+  |     have h₅₃ : p % 2 = 1 := by
+  |       by_contra h
+  |       have h₅₄ : p % 2 = 0 := by
+  |         have : p % 2 = 0 ∨ p % 2 = 1 := by omega
+  |         cases this with
+  |         | inl h₅₄ => exact h₅₄
+  |         | inr h₅₄ => contradiction
+  |       have h₅₅ : 2 ∣ p := by
+  |         omega
+  |       have h₅₆ : p = 2 := by
+  |         have h₅₇ := Nat.Prime.eq_two_or_odd h₅₁
+  |         cases h₅₇ with
+  |         | inl h₅₇ => exact h₅₇
+  |         | inr h₅₇ =>
+  |           exfalso
+  |           have h₅₈ : p % 2 = 1 := h₅₇
+  |           omega
+  |       omega
+  |     exact h₅₃
+  |   
+  |   have h₆ : q % 2 = 1 := by
+  |     have h₆₁ : Nat.Prime q := h₀.2
+  |     have h₆₂ : q ≥ 4 := h₄
+  |     have h₆₃ : q % 2 = 1 := by
+  |       by_contra h
+  |       have h₆₄ : q % 2 = 0 := by
+  |         have : q % 2 = 0 ∨ q % 2 = 1 := by omega
+  |         cases this with
+  |         | inl h₆₄ => exact h₆₄
+  |         | inr h₆₄ => contradiction
+  |       have h₆₅ : 2 ∣ q := by
+  |         omega
+  |       have h₆₆ : q = 2 := by
+  |         have h₆₇ := Nat.Prime.eq_two_or_odd h₆₁
+  |         cases h₆₇ with
+  |         | inl h₆₇ => exact h₆₇
+  |         | inr h₆₇ =>
+  |           exfalso
+  | ... (126 more lines)
+---- amc12_2001_p21 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 516 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Four positive integers $a$, $b$, $c$, and $d$ have a product of $8!$ and satisfy:
+  | 
+  | $
+  | \begin{align*}
+  | ab + a + b & = 524
+  | \\ 
+  | bc + b + c & = 146
+  | \\ 
+  | cd + c + d & = 104
+  | \end{align*}
+  | $
+  | 
+  | What is $a-d$?
+  | 
+  | $
+  | \text{(A) }4
+  | \qquad
+  | \text{(B) }6
+  | \qquad
+  | \text{(C) }8
+  | \qquad
+  | \text{(D) }10
+  | \qquad
+  | \text{(E) }12
+  | $ Show that it is 10.-/
+  | 
+  | theorem amc12_2001_p21 (a b c d : ℕ) (h₀ : a * b * c * d = 8!) (h₁ : a * b + a + b = 524)
+  |     (h₂ : b * c + b + c = 146) (h₃ : c * d + c + d = 104) : ↑a - ↑d = (10 : ℤ) := by
+  |   have h₄ : (a + 1) * (b + 1) = 525 := by
+  |     have h₄₁ : (a + 1) * (b + 1) = a * b + a + b + 1 := by
+  |       ring
+  |     rw [h₄₁]
+  |     have h₄₂ : a * b + a + b + 1 = 525 := by
+  |       have h₄₃ : a * b + a + b = 524 := h₁
+  |       omega
+  |     linarith
+  |   
+  |   have h₅ : (b + 1) * (c + 1) = 147 := by
+  |     have h₅₁ : (b + 1) * (c + 1) = b * c + b + c + 1 := by
+  |       ring
+  |     rw [h₅₁]
+  |     have h₅₂ : b * c + b + c + 1 = 147 := by
+  |       have h₅₃ : b * c + b + c = 146 := h₂
+  |       omega
+  |     linarith
+  |   
+  |   have h₆ : (c + 1) * (d + 1) = 105 := by
+  |     have h₆₁ : (c + 1) * (d + 1) = c * d + c + d + 1 := by
+  |       ring
+  |     rw [h₆₁]
+  |     have h₆₂ : c * d + c + d + 1 = 105 := by
+  |       have h₆₃ : c * d + c + d = 104 := h₃
+  |       omega
+  | ... (156 more lines)
+---- amc12a_2002_p13 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 238 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Two different positive numbers $a$ and $b$ each differ from their reciprocals by $1$. What is $a+b$?
+  | 
+  | $
+  | \text{(A) }1
+  | \qquad
+  | \text{(B) }2
+  | \qquad
+  | \text{(C) }\sqrt 5
+  | \qquad
+  | \text{(D) }\sqrt 6
+  | \qquad
+  | \text{(E) }3
+  | $ Show that it is (C) \sqrt 5.-/
+  | 
+  | theorem amc12a_2002_p13 (a b : ℝ) (h₀ : 0 < a ∧ 0 < b) (h₁ : a ≠ b) (h₂ : abs (a - 1 / a) = 1)
+  |     (h₃ : abs (b - 1 / b) = 1) : a + b = Real.sqrt 5 := by
+  |   have h₄ : a = (1 + Real.sqrt 5) / 2 ∨ a = (-1 + Real.sqrt 5) / 2 := by
+  |     have h₄₁ : 0 < a := h₀.1
+  |     have h₄₂ : a - 1 / a = 1 ∨ a - 1 / a = -1 := by
+  |       have h₄₃ : abs (a - 1 / a) = 1 := h₂
+  |       have h₄₄ : a - 1 / a = 1 ∨ a - 1 / a = -1 := by
+  |         apply eq_or_eq_neg_of_abs_eq
+  |         <;> linarith
+  |       exact h₄₄
+  |     cases h₄₂ with
+  |     | inl h₄₂ =>
+  |       have h₄₃ : a - 1 / a = 1 := h₄₂
+  |       have h₄₄ : a ^ 2 - a - 1 = 0 := by
+  |         have h₄₅ : a ≠ 0 := by linarith
+  |         field_simp [h₄₅] at h₄₃
+  |         nlinarith
+  |       have h₄₅ : a = (1 + Real.sqrt 5) / 2 ∨ a = (1 - Real.sqrt 5) / 2 := by
+  |         have h₄₆ : a = (1 + Real.sqrt 5) / 2 ∨ a = (1 - Real.sqrt 5) / 2 := by
+  |           apply or_iff_not_imp_left.mpr
+  |           intro h₄₇
+  |           apply mul_left_cancel₀ (sub_ne_zero.mpr h₄₇)
+  |           nlinarith [Real.sq_sqrt (show 0 ≤ 5 by norm_num), Real.sqrt_nonneg 5]
+  |         exact h₄₆
+  |       cases h₄₅ with
+  |       | inl h₄₅ =>
+  |         exact Or.inl h₄₅
+  |       | inr h₄₅ =>
+  |         have h₄₆ : a > 0 := h₄₁
+  |         have h₄₇ : (1 - Real.sqrt 5) / 2 < 0 := by
+  |           nlinarith [Real.sqrt_nonneg 5, Real.sq_sqrt (show 0 ≤ 5 by norm_num)]
+  |         linarith
+  |     | inr h₄₂ =>
+  |       have h₄₃ : a - 1 / a = -1 := h₄₂
+  |       have h₄₄ : a ^ 2 + a - 1 = 0 := by
+  |         have h₄₅ : a ≠ 0 := by linarith
+  |         field_simp [h₄₅] at h₄₃
+  |         nlinarith
+  |       have h₄₅ : a = (-1 + Real.sqrt 5) / 2 ∨ a = (-1 - Real.sqrt 5) / 2 := by
+  | ... (103 more lines)
+---- amc12a_2008_p25 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 1 fixing round, 2080 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- A sequence $(a_1,b_1)$, $(a_2,b_2)$, $(a_3,b_3)$, $\ldots$ of points in the coordinate plane satisfies
+  | 
+  | $(a_{n + 1}, b_{n + 1}) = (\sqrt {3}a_n - b_n, \sqrt {3}b_n + a_n)$  for $n = 1,2,3,\ldots$.
+  | 
+  | Suppose that $(a_{100},b_{100}) = (2,4)$.  What is $a_1 + b_1$?
+  | 
+  | $\mathrm{(A)}\ -\frac{1}{2^{97}}\qquad\mathrm{(B)}\ -\frac{1}{2^{99}}\qquad\mathrm{(C)}\ 0\qquad\mathrm{(D)}\ \frac{1}{2^{98}}\qquad\mathrm{(E)}\ \frac{1}{2^{96}}$ Show that it is \mathrm{(D)}.-/
+  | 
+  | theorem amc12a_2008_p25 (a b : ℕ → ℝ) (h₀ : ∀ n, a (n + 1) = Real.sqrt 3 * a n - b n)
+  |     (h₁ : ∀ n, b (n + 1) = Real.sqrt 3 * b n + a n) (h₂ : a 100 = 2) (h₃ : b 100 = 4) :
+  |     a 1 + b 1 = 1 / 2 ^ 98 := by
+  |   have h₄ : ∀ n : ℕ, a (n + 3) = -8 * b n := by
+  |     intro n
+  |     have h₄₁ : a (n + 3) = -8 * b n := by
+  |       have h₄₂ : a (n + 1) = Real.sqrt 3 * a n - b n := h₀ n
+  |       have h₄₃ : a (n + 2) = Real.sqrt 3 * a (n + 1) - b (n + 1) := h₀ (n + 1)
+  |       have h₄₄ : a (n + 3) = Real.sqrt 3 * a (n + 2) - b (n + 2) := h₀ (n + 2)
+  |       have h₄₅ : b (n + 1) = Real.sqrt 3 * b n + a n := h₁ n
+  |       have h₄₆ : b (n + 2) = Real.sqrt 3 * b (n + 1) + a (n + 1) := h₁ (n + 1)
+  |       have h₄₇ : b (n + 3) = Real.sqrt 3 * b (n + 2) + a (n + 2) := h₁ (n + 2)
+  |       have h₄₈ : a (n + 2) = 2 * a n - 2 * Real.sqrt 3 * b n := by
+  |         calc
+  |           a (n + 2) = Real.sqrt 3 * a (n + 1) - b (n + 1) := by rw [h₄₃]
+  |           _ = Real.sqrt 3 * (Real.sqrt 3 * a n - b n) - (Real.sqrt 3 * b n + a n) := by
+  |             rw [h₄₂, h₄₅]
+  |           _ = (Real.sqrt 3 * Real.sqrt 3 * a n - Real.sqrt 3 * b n) - (Real.sqrt 3 * b n + a n) := by ring
+  |           _ = (3 * a n - Real.sqrt 3 * b n) - (Real.sqrt 3 * b n + a n) := by
+  |             have h₄₉ : Real.sqrt 3 * Real.sqrt 3 = (3 : ℝ) := by
+  |               rw [Real.mul_self_sqrt] <;> norm_num
+  |             rw [h₄₉]
+  |             <;> ring_nf
+  |           _ = 2 * a n - 2 * Real.sqrt 3 * b n := by ring
+  |       have h₄₉ : b (n + 2) = 2 * b n + 2 * Real.sqrt 3 * a n := by
+  |         calc
+  |           b (n + 2) = Real.sqrt 3 * b (n + 1) + a (n + 1) := by rw [h₄₆]
+  |           _ = Real.sqrt 3 * (Real.sqrt 3 * b n + a n) + (Real.sqrt 3 * a n - b n) := by
+  |             rw [h₄₅, h₄₂]
+  |           _ = (Real.sqrt 3 * Real.sqrt 3 * b n + Real.sqrt 3 * a n) + (Real.sqrt 3 * a n - b n) := by ring
+  |           _ = (3 * b n + Real.sqrt 3 * a n) + (Real.sqrt 3 * a n - b n) := by
+  |             have h₄₁₀ : Real.sqrt 3 * Real.sqrt 3 = (3 : ℝ) := by
+  |               rw [Real.mul_self_sqrt] <;> norm_num
+  |             rw [h₄₁₀]
+  |             <;> ring_nf
+  |           _ = 2 * b n + 2 * Real.sqrt 3 * a n := by ring
+  |       calc
+  |         a (n + 3) = Real.sqrt 3 * a (n + 2) - b (n + 2) := by rw [h₄₄]
+  |         _ = Real.sqrt 3 * (2 * a n - 2 * Real.sqrt 3 * b n) - (2 * b n + 2 * Real.sqrt 3 * a n) := by
+  |           rw [h₄₈, h₄₉]
+  |         _ = 2 * Real.sqrt 3 * a n - 2 * Real.sqrt 3 * Real.sqrt 3 * b n - 2 * b n - 2 * Real.sqrt 3 * a n := by ring
+  |         _ = -2 * Real.sqrt 3 * Real.sqrt 3 * b n - 2 * b n := by ring
+  |         _ = -2 * 3 * b n - 2 * b n := by
+  |           have h₄₁₀ : Real.sqrt 3 * Real.sqrt 3 = (3 : ℝ) := by
+  |             rw [Real.mul_self_sqrt] <;> norm_num
+  | ... (252 more lines)
+---- amc12a_2009_p6 | v2: proof found, rejected by the final check | 1929 s | step 1: 0 fixing rounds, 7 samples
+  failure category: lean_timeout
+  error: Lean process failed with code -1  Verification timeout
+  Lean output, last 1 line:
+  > Verification timeout
+  selfcorrect: 1 whole proof, first round, 553 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Suppose that $P = 2^m$ and $Q = 3^n$. Which of the following is equal to $12^{mn}$ for every pair of integers $(m,n)$?
+  | 
+  | $\textbf{(A)}\ P^2Q \qquad \textbf{(B)}\ P^nQ^m \qquad \textbf{(C)}\ P^nQ^{2m} \qquad \textbf{(D)}\ P^{2m}Q^n \qquad \textbf{(E)}\ P^{2n}Q^m$ Show that it is \bold{E)} P^{2n} Q^m.-/
+  | 
+  | theorem amc12a_2009_p6 (m n p q : ℝ) (h₀ : p = 2 ^ m) (h₁ : q = 3 ^ n) :
+  |     p ^ (2 * n) * q ^ m = 12 ^ (m * n) := by
+  |   have h₂ : p ^ (2 * n) = (2 : ℝ) ^ (m * (2 * n)) := by
+  |     rw [h₀]
+  |     have h₂₁ : ((2 : ℝ) ^ m : ℝ) > 0 := by positivity
+  |     -- Use the property of real power: (a^b)^c = a^(b*c)
+  |     have h₂₂ : ((2 : ℝ) ^ m : ℝ) ^ (2 * n) = (2 : ℝ) ^ (m * (2 * n)) := by
+  |       rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  |       <;> ring_nf
+  |       <;> field_simp
+  |       <;> ring_nf
+  |     rw [h₂₂]
+  |     <;> simp [h₀]
+  |     <;> ring_nf
+  |   
+  |   have h₃ : q ^ m = (3 : ℝ) ^ (n * m) := by
+  |     rw [h₁]
+  |     have h₃₁ : ((3 : ℝ) ^ n : ℝ) > 0 := by positivity
+  |     -- Use the property of real power: (a^b)^c = a^(b*c)
+  |     have h₃₂ : ((3 : ℝ) ^ n : ℝ) ^ m = (3 : ℝ) ^ (n * m) := by
+  |       rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 3)]
+  |       <;> ring_nf
+  |       <;> field_simp
+  |       <;> ring_nf
+  |     rw [h₃₂]
+  |     <;> simp [h₁]
+  |     <;> ring_nf
+  |   
+  |   have h₄ : p ^ (2 * n) * q ^ m = (2 : ℝ) ^ (m * (2 * n)) * (3 : ℝ) ^ (n * m) := by
+  |     rw [h₂, h₃]
+  |     <;> ring_nf
+  |     <;> norm_num
+  |   
+  |   have h₅ : (12 : ℝ) ^ (m * n) = (2 : ℝ) ^ (2 * (m * n)) * (3 : ℝ) ^ (m * n) := by
+  |     have h₅₁ : (12 : ℝ) ^ (m * n) = (2 ^ 2 * 3 : ℝ) ^ (m * n) := by norm_num
+  |     rw [h₅₁]
+  |     have h₅₂ : (2 ^ 2 * 3 : ℝ) ^ (m * n) = (2 ^ 2 : ℝ) ^ (m * n) * (3 : ℝ) ^ (m * n) := by
+  |       rw [Real.mul_rpow (by positivity) (by positivity)]
+  |       <;>
+  |       norm_num
+  |     rw [h₅₂]
+  |     have h₅₃ : (2 ^ 2 : ℝ) ^ (m * n) = (2 : ℝ) ^ (2 * (m * n)) := by
+  |       have h₅₃₁ : (2 ^ 2 : ℝ) ^ (m * n) = (2 : ℝ) ^ (2 * (m * n)) := by
+  |         calc
+  |           (2 ^ 2 : ℝ) ^ (m * n) = (2 : ℝ) ^ (2 * (m * n)) := by
+  |             rw [show (2 ^ 2 : ℝ) = (2 : ℝ) ^ (2 : ℝ) by norm_num]
+  |             rw [← Real.rpow_mul] <;>
+  |             (try norm_num) <;>
+  |             (try ring_nf) <;>
+  | ... (54 more lines)
+---- amc12a_2009_p7 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 361 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- The first three terms of an arithmetic sequence are $2x - 3$, $5x - 11$, and $3x + 1$ respectively. The $n$th term of the sequence is $2009$. What is $n$?
+  | 
+  | $\textbf{(A)}\ 255 \qquad \textbf{(B)}\ 502 \qquad \textbf{(C)}\ 1004 \qquad \textbf{(D)}\ 1506 \qquad \textbf{(E)}\ 8037$ Show that it is 502.-/
+  | 
+  | theorem amc12a_2009_p7 (x : ℝ) (n : ℕ) (a : ℕ → ℝ)
+  |     (h₁ : ∀ m, a (m + 1) - a m = a (m + 2) - a (m + 1)) (h₂ : a 1 = 2 * x - 3)
+  |     (h₃ : a 2 = 5 * x - 11) (h₄ : a 3 = 3 * x + 1) (h₅ : a n = 2009) : n = 502 := by
+  |   have h_x : x = 4 := by
+  |     have h₆ : a 2 - a 1 = a 3 - a 2 := by
+  |       have h₇ := h₁ 1
+  |       norm_num at h₇ ⊢
+  |       <;> linarith
+  |     have h₈ : (5 * x - 11 : ℝ) - (2 * x - 3 : ℝ) = (3 * x + 1 : ℝ) - (5 * x - 11 : ℝ) := by
+  |       rw [h₃, h₂, h₄] at h₆
+  |       exact h₆
+  |     ring_nf at h₈ ⊢
+  |     linarith
+  |   
+  |   have h_a1 : a 1 = 5 := by
+  |     rw [h₂]
+  |     rw [h_x]
+  |     <;> norm_num
+  |   
+  |   have h_a2 : a 2 = 9 := by
+  |     rw [h₃]
+  |     rw [h_x]
+  |     <;> norm_num
+  |   
+  |   have h_a3 : a 3 = 13 := by
+  |     rw [h₄]
+  |     rw [h_x]
+  |     <;> norm_num
+  |   
+  |   have h_a0 : a 0 = 1 := by
+  |     have h₆ : a 1 - a 0 = a 2 - a 1 := by
+  |       have h₇ := h₁ 0
+  |       norm_num at h₇ ⊢
+  |       <;> linarith
+  |     have h₈ : (a 1 : ℝ) - a 0 = (a 2 : ℝ) - a 1 := by
+  |       exact_mod_cast h₆
+  |     have h₉ : (a 1 : ℝ) = 5 := by exact_mod_cast h_a1
+  |     have h₁₀ : (a 2 : ℝ) = 9 := by exact_mod_cast h_a2
+  |     rw [h₉, h₁₀] at h₈
+  |     norm_num at h₈ ⊢
+  |     linarith
+  |   
+  |   have h_diff : ∀ m : ℕ, a (m + 1) - a m = 4 := by
+  |     intro m
+  |     induction m with
+  |     | zero =>
+  |       have h₆ : a 1 - a 0 = a 2 - a 1 := by
+  |         have h₇ := h₁ 0
+  |         norm_num at h₇ ⊢
+  | ... (81 more lines)
+---- amc12b_2020_p6 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 2 fixing rounds, 1526 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- For all integers $n \geq 9,$ the value of
+  | $\frac{(n+2)!-(n+1)!}{n!}$is always which of the following?
+  | 
+  | $\textbf{(A) } \text{a multiple of 4} \qquad \textbf{(B) } \text{a multiple of 10} \qquad \textbf{(C) } \text{a prime number} \qquad \textbf{(D) } \text{a perfect square} \qquad \textbf{(E) } \text{a perfect cube}$ Show that it is \textbf{(D) } \text{a perfect square}.-/
+  | 
+  | theorem amc12b_2020_p6 (n : ℕ) (h₀ : 9 ≤ n) : ∃ x : ℕ, (x : ℝ) ^ 2 = ((n + 2)! - (n + 1)!) / n ! := by
+  |   have h₁ : (n + 2)! - (n + 1)! = (n + 1)^2 * n ! := by
+  |     have h₂ : (n + 2)! = (n + 2) * (n + 1)! := by
+  |       simp [Nat.factorial_succ, mul_comm]
+  |       <;> ring_nf
+  |       <;> simp_all [Nat.factorial_succ, mul_comm]
+  |       <;> linarith
+  |     have h₃ : (n + 1)! = (n + 1) * n ! := by
+  |       simp [Nat.factorial_succ, mul_comm]
+  |       <;> ring_nf
+  |       <;> simp_all [Nat.factorial_succ, mul_comm]
+  |       <;> linarith
+  |     calc
+  |       (n + 2)! - (n + 1)! = (n + 2) * (n + 1)! - (n + 1)! := by rw [h₂]
+  |       _ = (n + 2 - 1) * (n + 1)! := by
+  |         have h₄ : (n + 2) * (n + 1)! ≥ (n + 1)! := by
+  |           have h₅ : (n + 2) ≥ 1 := by linarith
+  |           have h₆ : (n + 1)! > 0 := Nat.factorial_pos (n + 1)
+  |           nlinarith
+  |         have h₇ : (n + 2 - 1 : ℕ) = n + 1 := by
+  |           omega
+  |         have h₈ : (n + 2) * (n + 1)! - (n + 1)! = (n + 1) * (n + 1)! := by
+  |           have h₉ : (n + 2) * (n + 1)! = (n + 1) * (n + 1)! + (n + 1)! := by
+  |             ring_nf
+  |             <;> simp [h₃, Nat.mul_add, Nat.add_mul]
+  |             <;> ring_nf at *
+  |             <;> nlinarith
+  |           rw [h₉]
+  |           <;> simp [Nat.add_sub_cancel]
+  |           <;> ring_nf at *
+  |           <;> omega
+  |         rw [h₈]
+  |         <;> simp [h₇]
+  |         <;> ring_nf at *
+  |         <;> omega
+  |       _ = (n + 1) * (n + 1)! := by
+  |         have h₄ : (n + 2 - 1 : ℕ) = n + 1 := by omega
+  |         rw [h₄]
+  |         <;> ring_nf
+  |       _ = (n + 1) * ((n + 1) * n !) := by rw [h₃]
+  |       _ = (n + 1) ^ 2 * n ! := by
+  |         ring_nf
+  |         <;> simp [pow_two, mul_assoc, mul_comm, mul_left_comm]
+  |         <;> ring_nf at *
+  |         <;> nlinarith
+  |   
+  |   have h₂ : ∃ x : ℕ, (x : ℝ) ^ 2 = ((n + 2)! - (n + 1)!) / n ! := by
+  |     use n + 1
+  | ... (76 more lines)
+---- imo_1965_p2 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 1209 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Consider the system of equations
+  | $a_{11}x_1 + a_{12}x_2 + a_{13}x_3 = 0$
+  | $a_{21}x_1 + a_{22}x_2 + a_{23}x_3 = 0$
+  | $a_{31}x_1 + a_{32}x_2 + a_{33}x_3 = 0$
+  | with unknowns $x_1$, $x_2$, $x_3$. The coefficients satisfy the conditions:
+  | 
+  | (a) $a_{11}$, $a_{22}$, $a_{33}$ are positive numbers;
+  | 
+  | (b) the remaining coefficients are negative numbers;
+  | 
+  | (c) in each equation, the sum of the coefficients is positive.
+  | 
+  | Prove that the given system has only the solution $x_1 = x_2 = x_3 = 0$.-/
+  | 
+  | theorem imo_1965_p2 (x y z : ℝ) (a : ℕ → ℝ) (h₀ : 0 < a 0 ∧ 0 < a 4 ∧ 0 < a 8)
+  |     (h₁ : a 1 < 0 ∧ a 2 < 0) (h₂ : a 3 < 0 ∧ a 5 < 0) (h₃ : a 6 < 0 ∧ a 7 < 0)
+  |     (h₄ : 0 < a 0 + a 1 + a 2) (h₅ : 0 < a 3 + a 4 + a 5) (h₆ : 0 < a 6 + a 7 + a 8)
+  |     (h₇ : a 0 * x + a 1 * y + a 2 * z = 0) (h₈ : a 3 * x + a 4 * y + a 5 * z = 0)
+  |     (h₉ : a 6 * x + a 7 * y + a 8 * z = 0) : x = 0 ∧ y = 0 ∧ z = 0 := by
+  |   have h_max_le_zero : x ≤ 0 ∧ y ≤ 0 ∧ z ≤ 0 := by
+  |     have h₁₀ : x ≤ 0 := by
+  |       by_contra hx
+  |       -- Assume x > 0 and derive a contradiction
+  |       have h₁₁ : x > 0 := by linarith
+  |       -- Use the fact that x is the maximum to bound y and z by x
+  |       have h₁₂ : a 0 * x + a 1 * y + a 2 * z ≥ (a 0 + a 1 + a 2) * x := by
+  |         have h₁₃ : a 1 * y ≥ a 1 * x := by
+  |           have h₁₄ : a 1 < 0 := h₁.1
+  |           have h₁₅ : y ≤ x := by
+  |             by_contra hy
+  |             have h₁₆ : y > x := by linarith
+  |             have h₁₇ : a 3 * x + a 4 * y + a 5 * z ≥ (a 3 + a 4 + a 5) * y := by
+  |               have h₁₈ : a 3 * x ≥ a 3 * y := by
+  |                 have h₁₉ : a 3 < 0 := h₂.1
+  |                 nlinarith
+  |               have h₂₀ : a 5 * z ≥ a 5 * y := by
+  |                 have h₂₁ : a 5 < 0 := h₂.2
+  |                 by_cases h : z ≥ y
+  |                 · nlinarith
+  |                 · have h₂₂ : z < y := by linarith
+  |                   nlinarith
+  |               nlinarith [h₀.2.1]
+  |             nlinarith [h₅]
+  |           nlinarith [h₁.1]
+  |         have h₂₃ : a 2 * z ≥ a 2 * x := by
+  |           have h₂₄ : a 2 < 0 := h₁.2
+  |           have h₂₅ : z ≤ x := by
+  |             by_contra hz
+  |             have h₂₆ : z > x := by linarith
+  |             have h₂₇ : a 6 * x + a 7 * y + a 8 * z ≥ (a 6 + a 7 + a 8) * z := by
+  |               have h₂₈ : a 6 * x ≥ a 6 * z := by
+  |                 have h₂₉ : a 6 < 0 := h₃.1
+  |                 nlinarith
+  | ... (288 more lines)
+---- mathd_algebra_158 | v2: valid sketch, a gap stayed unproved | 5243 s | step 1: 1 fixing round, 8 samples
+  failure category: sketch_unsolved
+  sketch: sketches 16, Lean-valid 4, gaps 4, proved 3, by search 2
+  refinement: candidates 4, rule repairs 6, model rounds 1, replans 1
+  error: Sketch-and-prove: 3 of 4 gaps proved in 4 compiled sketch(es); no complete proof
+  Lean output, last 12 lines of 81:
+  >     sorry
+  > ```
+  > Error Message: unexpected token 'in'; expected ','
+  > Error 2:
+  > Corresponding Code:
+  > ```lean4
+  > theorem mathd_algebra_158 (a : ℕ) (h₀ : Even a)
+  >     (h₁ : ∑ k ∈ Finset.range 8, (2 * k + 1) - ∑ k ∈ Finset.range 5, (a + 2 * k) = 
+  > [Refine] Rule repair: Replace only the failing tactic with `synth_instance`; Lean: line 13: unexpected token 'in'; expected ','
+  > [Refine] Rule repair: Replace only the failing tactic with `exact inferInstance`; Lean: line 13: unexpected token 'in'; expected ','
+  > [Refine] Rule repair: Replace only the failing tactic with `simp`; Lean: line 13: unexpected token 'in'; expected ','
+  > [Refine] Round 1: replaced `have h_sum_odds : ∑ k in Finset.range 8, (2 * k + 1 : ℕ) = 64 := by` by `have h_sum_odds : (∑ k in Finset.range 8, (2 * k + 1 : ℕ)) = 64 := by` (6 lines changed); Lean: lin
+  selfcorrect: 1 whole proof, first round, 366 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- The sum of 5 consecutive even integers is 4 less than the sum of the first 8 consecutive odd counting numbers. What is the smallest of the even integers? Show that it is 8.-/
+  | 
+  | theorem mathd_algebra_158 (a : ℕ) (h₀ : Even a)
+  |     (h₁ : ∑ k ∈ Finset.range 8, (2 * k + 1) - ∑ k ∈ Finset.range 5, (a + 2 * k) = (4 : ℤ)) :
+  |     a = 8 := by
+  |   have h_sum_odds : ∑ k ∈ Finset.range 8, (2 * k + 1) = 64 := by
+  |     norm_num [Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ]
+  |     <;> rfl
+  |   
+  |   have h_sum_evens : ∑ k ∈ Finset.range 5, (a + 2 * k) = 5 * a + 20 := by
+  |     simp [Finset.sum_range_succ, mul_add, add_mul, mul_comm, mul_left_comm, mul_assoc]
+  |     <;> ring_nf at *
+  |     <;> norm_num
+  |     <;> omega
+  |   
+  |   have h_main : (64 : ℤ) - (5 * a + 20 : ℤ) = 4 := by
+  |     have h₂ : (∑ k ∈ Finset.range 8, (2 * k + 1) : ℤ) - (∑ k ∈ Finset.range 5, (a + 2 * k) : ℤ) = 4 := by
+  |       exact_mod_cast h₁
+  |     have h₃ : (∑ k ∈ Finset.range 8, (2 * k + 1) : ℤ) = 64 := by
+  |       norm_cast
+  |       <;> simp [h_sum_odds]
+  |     have h₄ : (∑ k ∈ Finset.range 5, (a + 2 * k) : ℤ) = (5 * a + 20 : ℤ) := by
+  |       norm_cast
+  |       <;> simp [h_sum_evens]
+  |       <;> ring_nf
+  |       <;> norm_num
+  |       <;> omega
+  |     rw [h₃] at h₂
+  |     rw [h₄] at h₂
+  |     exact h₂
+  |   
+  |   have h_a_eq_8 : a = 8 := by
+  |     have h₂ : (a : ℤ) = 8 := by
+  |       -- Solve the equation 64 - (5a + 20) = 4 for a
+  |       have h₃ : (64 : ℤ) - (5 * a + 20 : ℤ) = 4 := h_main
+  |       -- Simplify the equation to find a
+  |       ring_nf at h₃ ⊢
+  |       linarith
+  |     -- Cast the result back to natural number
+  |     norm_cast at h₂ ⊢
+  |     <;> linarith
+  |   
+  |   exact h_a_eq_8
+---- mathd_algebra_275 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 135 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- If $\left(\sqrt[4]{11}\right)^{3x-3}=\frac{1}{5}$, what is the value of $\left(\sqrt[4]{11}\right)^{6x+2}$? Express your answer as a fraction. Show that it is \frac{121}{25}.-/
+  | 
+  | theorem mathd_algebra_275 (x : ℝ) (h : ((11 : ℝ) ^ (1 / 4 : ℝ)) ^ (3 * x - 3) = 1 / 5) :
+  |     ((11 : ℝ) ^ (1 / 4 : ℝ)) ^ (6 * x + 2) = 121 / 25 := by
+  |   have h₁ : (11 : ℝ) ^ ((3 * x - 3) / 4 : ℝ) = 1 / 5 := by
+  |     have h₂ : ((11 : ℝ) ^ (1 / 4 : ℝ)) ^ (3 * x - 3) = (11 : ℝ) ^ ((1 / 4 : ℝ) * (3 * x - 3)) := by
+  |       rw [← Real.rpow_mul] <;>
+  |       (try norm_num) <;>
+  |       (try linarith) <;>
+  |       (try positivity)
+  |       <;>
+  |       ring_nf
+  |       <;>
+  |       norm_num
+  |       <;>
+  |       linarith
+  |     rw [h₂] at h
+  |     have h₃ : (11 : ℝ) ^ ((1 / 4 : ℝ) * (3 * x - 3)) = (11 : ℝ) ^ ((3 * x - 3) / 4 : ℝ) := by
+  |       congr 1
+  |       <;> ring_nf
+  |       <;> field_simp
+  |       <;> ring_nf
+  |     rw [h₃] at h
+  |     linarith
+  |   
+  |   have h₂ : (11 : ℝ) ^ ((6 * x + 2) / 4 : ℝ) = 121 / 25 := by
+  |     have h₃ : (11 : ℝ) ^ ((6 * x + 2) / 4 : ℝ) = (11 : ℝ) ^ (2 * ((3 * x - 3) / 4 : ℝ) + 2 : ℝ) := by
+  |       have h₄ : ( (6 * x + 2) / 4 : ℝ ) = (2 * ((3 * x - 3) / 4 : ℝ) + 2 : ℝ) := by
+  |         ring_nf
+  |         <;> field_simp
+  |         <;> ring_nf
+  |         <;> linarith
+  |       rw [h₄]
+  |       <;>
+  |       simp [Real.rpow_add, Real.rpow_mul, Real.rpow_nat_cast]
+  |       <;>
+  |       ring_nf
+  |       <;>
+  |       norm_num
+  |     rw [h₃]
+  |     have h₄ : (11 : ℝ) ^ (2 * ((3 * x - 3) / 4 : ℝ) + 2 : ℝ) = (11 : ℝ) ^ (2 * ((3 * x - 3) / 4 : ℝ)) * (11 : ℝ) ^ (2 : ℝ) := by
+  |       rw [show (2 * ((3 * x - 3) / 4 : ℝ) + 2 : ℝ) = (2 * ((3 * x - 3) / 4 : ℝ) : ℝ) + (2 : ℝ) by ring]
+  |       rw [Real.rpow_add] <;>
+  |       (try norm_num) <;>
+  |       (try linarith) <;>
+  |       (try positivity)
+  |       <;>
+  |       ring_nf
+  |       <;>
+  |       norm_num
+  |       <;>
+  |       linarith
+  |     rw [h₄]
+  | ... (70 more lines)
+---- mathd_algebra_276 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 2 fixing rounds, 1338 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- The expression $10x^2-x-24$ can be written as $(Ax-8)(Bx+3),$ where $A$ and $B$ are integers. What is $AB + B$? Show that it is 12.-/
+  | 
+  | theorem mathd_algebra_276 (a b : ℤ)
+  |     (h₀ : ∀ x : ℝ, 10 * x ^ 2 - x - 24 = (a * x - 8) * (b * x + 3)) : a * b + b = 12 := by
+  |   have h₁ : (a : ℝ) * b = 10 := by
+  |     have h₁₀ := h₀ (2 : ℝ)
+  |     have h₁₁ := h₀ (1 : ℝ)
+  |     have h₁₂ := h₀ (0 : ℝ)
+  |     have h₁₃ := h₀ (-1 : ℝ)
+  |     have h₁₄ := h₀ (3 : ℝ)
+  |     norm_num at h₁₀ h₁₁ h₁₂ h₁₃ h₁₄ ⊢
+  |     <;>
+  |     (try ring_nf at h₁₀ h₁₁ h₁₂ h₁₃ h₁₄ ⊢) <;>
+  |     (try norm_num at h₁₀ h₁₁ h₁₂ h₁₃ h₁₄ ⊢) <;>
+  |     (try
+  |       {
+  |         have h₁₅ := h₀ (4 : ℝ)
+  |         norm_num at h₁₅ ⊢
+  |         <;>
+  |         (try ring_nf at h₁₅ ⊢) <;>
+  |         (try norm_num at h₁₅ ⊢) <;>
+  |         (try nlinarith)
+  |       }) <;>
+  |     (try
+  |       {
+  |         have h₁₅ := h₀ (-2 : ℝ)
+  |         norm_num at h₁₅ ⊢
+  |         <;>
+  |         (try ring_nf at h₁₅ ⊢) <;>
+  |         (try norm_num at h₁₅ ⊢) <;>
+  |         (try nlinarith)
+  |       }) <;>
+  |     (try
+  |       {
+  |         have h₁₅ := h₀ (1 / 2 : ℝ)
+  |         norm_num at h₁₅ ⊢
+  |         <;>
+  |         (try ring_nf at h₁₅ ⊢) <;>
+  |         (try norm_num at h₁₅ ⊢) <;>
+  |         (try nlinarith)
+  |       }) <;>
+  |     (try
+  |       {
+  |         have h₁₅ := h₀ (-3 : ℝ)
+  |         norm_num at h₁₅ ⊢
+  |         <;>
+  |         (try ring_nf at h₁₅ ⊢) <;>
+  |         (try norm_num at h₁₅ ⊢) <;>
+  |         (try nlinarith)
+  |       }) <;>
+  |     (try
+  |       {
+  |         have h₁₅ := h₀ (2 : ℝ)
+  | ... (234 more lines)
+---- mathd_numbertheory_234 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 2 fixing rounds, 675 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- When the two-digit integer $``\text{AB}"$ is cubed, the value is $912,\!673$. What is $A + B$? Show that it is 16.-/
+  | 
+  | theorem mathd_numbertheory_234 (a b : ℕ) (h₀ : 1 ≤ a ∧ a ≤ 9 ∧ b ≤ 9)
+  |     (h₁ : (10 * a + b) ^ 3 = 912673) : a + b = 16 := by
+  |   have h₂ : 10 * a + b = 97 := by
+  |     have h₃ : 10 * a + b ≤ 99 := by
+  |       have h₄ : a ≤ 9 := h₀.2.1
+  |       have h₅ : b ≤ 9 := h₀.2.2
+  |       have h₆ : 10 * a ≤ 90 := by
+  |         nlinarith
+  |       nlinarith
+  |     have h₇ : 10 * a + b ≥ 10 := by
+  |       have h₈ : 1 ≤ a := h₀.1
+  |       have h₉ : 0 ≤ b := by
+  |         exact Nat.zero_le b
+  |       nlinarith
+  |     -- We now know that 10 ≤ 10 * a + b ≤ 99
+  |     -- We will check that if 10 * a + b < 97, then (10 * a + b)^3 < 912673
+  |     -- and if 10 * a + b > 97, then (10 * a + b)^3 > 912673
+  |     have h₈ : 10 * a + b ≤ 97 := by
+  |       by_contra h
+  |       -- Assume 10 * a + b > 97
+  |       have h₉ : 10 * a + b ≥ 98 := by
+  |         omega
+  |       have h₁₀ : (10 * a + b) ^ 3 ≥ 98 ^ 3 := by
+  |         have h₁₁ : 10 * a + b ≥ 98 := h₉
+  |         calc
+  |           (10 * a + b) ^ 3 = (10 * a + b) * (10 * a + b) * (10 * a + b) := by ring
+  |           _ ≥ 98 * 98 * 98 := by
+  |             gcongr <;> nlinarith
+  |           _ = 98 ^ 3 := by norm_num
+  |       have h₁₁ : 98 ^ 3 > 912673 := by norm_num
+  |       have h₁₂ : (10 * a + b) ^ 3 > 912673 := by
+  |         linarith
+  |       linarith
+  |     have h₉ : 10 * a + b ≥ 97 := by
+  |       by_contra h
+  |       -- Assume 10 * a + b < 97
+  |       have h₁₀ : 10 * a + b ≤ 96 := by
+  |         omega
+  |       have h₁₁ : (10 * a + b) ^ 3 ≤ 96 ^ 3 := by
+  |         have h₁₂ : 10 * a + b ≤ 96 := h₁₀
+  |         calc
+  |           (10 * a + b) ^ 3 = (10 * a + b) * (10 * a + b) * (10 * a + b) := by ring
+  |           _ ≤ 96 * 96 * 96 := by
+  |             gcongr <;> nlinarith
+  |           _ = 96 ^ 3 := by norm_num
+  |       have h₁₂ : 96 ^ 3 < 912673 := by norm_num
+  |       have h₁₃ : (10 * a + b) ^ 3 < 912673 := by
+  |         linarith
+  |       linarith
+  |     -- We have 97 ≤ 10 * a + b ≤ 97, so 10 * a + b = 97
+  |     omega
+  | ... (33 more lines)
+---- mathd_numbertheory_277 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 1 fixing round, 699 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- The greatest common divisor of positive integers $m$ and $n$ is 6. The least common multiple of $m$ and $n$ is 126. What is the least possible value of $m+n$? Show that it is 60.-/
+  | 
+  | theorem mathd_numbertheory_277 (m n : ℕ) (h₀ : Nat.gcd m n = 6) (h₁ : Nat.lcm m n = 126) :
+  |     60 ≤ m + n := by
+  |   have h_product : m * n = 756 := by
+  |     have h₂ : m * n = Nat.gcd m n * Nat.lcm m n := by
+  |       rw [Nat.gcd_mul_lcm]
+  |     rw [h₂, h₀, h₁]
+  |     <;> norm_num
+  |   
+  |   have h_m_pos : m ≠ 0 := by
+  |     by_contra h
+  |     have h₂ : m = 0 := h
+  |     have h₃ : Nat.gcd m n = n := by
+  |       rw [h₂]
+  |       simp [Nat.gcd_zero_left]
+  |     have h₄ : n = 6 := by
+  |       linarith
+  |     have h₅ : Nat.lcm m n = 0 := by
+  |       rw [h₂]
+  |       simp [Nat.lcm_zero_left]
+  |     rw [h₅] at h₁
+  |     norm_num at h₁
+  |     <;> linarith
+  |   
+  |   have h_n_pos : n ≠ 0 := by
+  |     by_contra h
+  |     have h₂ : n = 0 := h
+  |     have h₃ : Nat.gcd m n = m := by
+  |       rw [h₂]
+  |       simp [Nat.gcd_zero_right]
+  |     have h₄ : m = 6 := by
+  |       linarith
+  |     have h₅ : Nat.lcm m n = 0 := by
+  |       rw [h₂]
+  |       simp [Nat.lcm_zero_right]
+  |     rw [h₅] at h₁
+  |     norm_num at h₁
+  |     <;> linarith
+  |   
+  |   have h_m_div_6 : m % 6 = 0 := by
+  |     have h₂ : 6 ∣ m := by
+  |       have h₃ : Nat.gcd m n = 6 := h₀
+  |       have h₄ : 6 ∣ m := by
+  |         have h₅ : Nat.gcd m n ∣ m := Nat.gcd_dvd_left m n
+  |         rw [h₃] at h₅
+  |         exact h₅
+  |       exact h₄
+  |     omega
+  |   
+  |   have h_n_div_6 : n % 6 = 0 := by
+  |     have h₂ : 6 ∣ n := by
+  |       have h₃ : Nat.gcd m n = 6 := h₀
+  | ... (74 more lines)
+---- mathd_numbertheory_34 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 279 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Find $9^{-1} \pmod{100}$, as a residue modulo 100.  (Give an answer between 0 and 99, inclusive.) Show that it is 89.-/
+  | 
+  | theorem mathd_numbertheory_34 (x : ℕ) (h₀ : x < 100) (h₁ : x * 9 % 100 = 1) : x = 89 := by
+  |   have h₂ : (x * 9 * 89) % 100 = 89 := by
+  |     have h₂₁ : (x * 9 * 89) % 100 = ((x * 9) % 100 * 89) % 100 := by
+  |       simp [Nat.mul_mod, Nat.add_mod, Nat.mod_mod]
+  |       <;> ring_nf at *
+  |       <;> norm_num
+  |       <;> omega
+  |     rw [h₂₁]
+  |     have h₂₂ : (x * 9) % 100 = 1 := h₁
+  |     rw [h₂₂]
+  |     <;> norm_num
+  |     <;> omega
+  |   
+  |   have h₃ : (x * 801) % 100 = x % 100 := by
+  |     have h₃₁ : (x * 801) % 100 = (x * (8 * 100 + 1)) % 100 := by norm_num
+  |     rw [h₃₁]
+  |     have h₃₂ : (x * (8 * 100 + 1)) % 100 = (x * 1) % 100 := by
+  |       have h₃₃ : (x * (8 * 100 + 1)) % 100 = (x * 1) % 100 := by
+  |         have h₃₄ : x * (8 * 100 + 1) = x * 8 * 100 + x := by ring
+  |         rw [h₃₄]
+  |         have h₃₅ : (x * 8 * 100 + x) % 100 = x % 100 := by
+  |           have h₃₆ : (x * 8 * 100 + x) % 100 = (x * 8 * 100 % 100 + x % 100) % 100 := by
+  |             simp [Nat.add_mod]
+  |           rw [h₃₆]
+  |           have h₃₇ : x * 8 * 100 % 100 = 0 := by
+  |             have h₃₈ : x * 8 * 100 % 100 = 0 := by
+  |               have : x * 8 * 100 % 100 = 0 := by
+  |                 norm_num [Nat.mul_mod, Nat.mod_mod]
+  |                 <;>
+  |                   (try omega) <;>
+  |                   (try ring_nf at *) <;>
+  |                   (try norm_num at *) <;>
+  |                   (try omega)
+  |               exact this
+  |             exact h₃₈
+  |           rw [h₃₇]
+  |           <;> simp [Nat.add_mod]
+  |           <;> omega
+  |         rw [h₃₅]
+  |         <;> simp [Nat.mul_mod]
+  |       exact h₃₃
+  |     rw [h₃₂]
+  |     <;> simp [Nat.mul_mod]
+  |     <;> omega
+  |   
+  |   have h₄ : x % 100 = 89 := by
+  |     have h₄₁ : (x * 9 * 89) % 100 = (x * 801) % 100 := by
+  |       have h₄₂ : x * 9 * 89 = x * 801 := by
+  |         ring
+  |       rw [h₄₂]
+  |     have h₄₃ : (x * 801) % 100 = x % 100 := h₃
+  | ... (19 more lines)
+---- mathd_numbertheory_495 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 1 fixing round, 1305 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Suppose $a$ and $b$ are positive integers such that the units digit of $a$ is $2$, the units digit of $b$ is $4$, and the greatest common divisor of $a$ and $b$ is $6$.
+  | 
+  | What is the smallest possible value of the least common multiple of $a$ and $b$? Show that it is 108.-/
+  | 
+  | theorem mathd_numbertheory_495 (a b : ℕ) (h₀ : 0 < a ∧ 0 < b) (h₁ : a % 10 = 2) (h₂ : b % 10 = 4)
+  |     (h₃ : Nat.gcd a b = 6) : 108 ≤ Nat.lcm a b := by
+  |   have h₄ : a % 30 = 12 := by
+  |     have h₄₁ : a % 30 = 12 := by
+  |       have h₄₂ := h₁
+  |       have h₄₃ : a % 2 = 0 := by
+  |         have h₄₄ : 6 ∣ a := by
+  |           have h₄₅ : 6 ∣ Nat.gcd a b := by
+  |             rw [h₃]
+  |             <;> norm_num
+  |           have h₄₆ : Nat.gcd a b ∣ a := Nat.gcd_dvd_left a b
+  |           exact Nat.dvd_trans h₄₅ h₄₆
+  |         omega
+  |       have h₄₇ : a % 3 = 0 := by
+  |         have h₄₈ : 6 ∣ a := by
+  |           have h₄₉ : 6 ∣ Nat.gcd a b := by
+  |             rw [h₃]
+  |             <;> norm_num
+  |           have h₅₀ : Nat.gcd a b ∣ a := Nat.gcd_dvd_left a b
+  |           exact Nat.dvd_trans h₄₉ h₅₀
+  |         omega
+  |       have h₅₁ : a % 10 = 2 := h₁
+  |       -- We know a ≡ 2 mod 10, a ≡ 0 mod 2, and a ≡ 0 mod 3.
+  |       -- We need to find a ≡ x mod 30. We can check all possibilities.
+  |       have h₅₂ : a % 30 = 12 := by
+  |         have h₅₃ : a % 30 = 12 := by
+  |           omega
+  |         exact h₅₃
+  |       exact h₅₂
+  |     exact h₄₁
+  |   
+  |   have h₅ : ∃ (k : ℕ), a = 30 * k + 12 := by
+  |     use a / 30
+  |     have h₅₁ : a % 30 = 12 := h₄
+  |     have h₅₂ : a = 30 * (a / 30) + 12 := by
+  |       have h₅₃ := Nat.mod_add_div a 30
+  |       omega
+  |     exact h₅₂
+  |   
+  |   have h₆ : b % 30 = 24 := by
+  |     have h₆₁ : b % 30 = 24 := by
+  |       have h₆₂ := h₂
+  |       have h₆₃ : b % 2 = 0 := by
+  |         have h₆₄ : 6 ∣ b := by
+  |           have h₆₅ : 6 ∣ Nat.gcd a b := by
+  |             rw [h₃]
+  |             <;> norm_num
+  |           have h₆₆ : Nat.gcd a b ∣ b := Nat.gcd_dvd_right a b
+  |           exact Nat.dvd_trans h₆₅ h₆₆
+  | ... (202 more lines)
+---- mathd_numbertheory_541 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 419 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- The product of two positive whole numbers is 2005. If neither number is 1, what is the sum of the two numbers? Show that it is 406.-/
+  | 
+  | theorem mathd_numbertheory_541 (m n : ℕ) (h₀ : 1 < m) (h₁ : 1 < n) (h₂ : m * n = 2005) :
+  |     m + n = 406 := by
+  |   have h₃ : m ≤ 44 ∨ n ≤ 44 := by
+  |     by_contra! h
+  |     have h₄ : m ≥ 45 := by linarith
+  |     have h₅ : n ≥ 45 := by linarith
+  |     have h₆ : m * n ≥ 45 * 45 := by
+  |       nlinarith
+  |     have h₇ : m * n = 2005 := h₂
+  |     have h₈ : 45 * 45 > 2005 := by norm_num
+  |     linarith
+  |   
+  |   have h₄ : m + n = 406 := by
+  |     have h₅ : m ≤ 44 ∨ n ≤ 44 := h₃
+  |     cases h₅ with
+  |     | inl h₅ =>
+  |       -- Case: m ≤ 44
+  |       have h₆ : m ≤ 44 := h₅
+  |       have h₇ : m ≥ 2 := by linarith
+  |       -- Check all possible values of m from 2 to 44 to find that only m = 5 divides 2005
+  |       have h₈ : m = 5 := by
+  |         interval_cases m <;> norm_num at h₂ ⊢ <;>
+  |           (try omega) <;>
+  |           (try {
+  |             have h₉ : n ≤ 2005 := by
+  |               nlinarith
+  |             interval_cases n <;> norm_num at h₂ ⊢ <;> omega
+  |           }) <;>
+  |           (try {
+  |             have h₉ : n ≤ 1002 := by
+  |               nlinarith
+  |             interval_cases n <;> norm_num at h₂ ⊢ <;> omega
+  |           }) <;>
+  |           (try {
+  |             have h₉ : n ≤ 668 := by
+  |               nlinarith
+  |             interval_cases n <;> norm_num at h₂ ⊢ <;> omega
+  |           }) <;>
+  |           (try {
+  |             have h₉ : n ≤ 501 := by
+  |               nlinarith
+  |             interval_cases n <;> norm_num at h₂ ⊢ <;> omega
+  |           }) <;>
+  |           (try {
+  |             have h₉ : n ≤ 401 := by
+  |               nlinarith
+  |             interval_cases n <;> norm_num at h₂ ⊢ <;> omega
+  |           }) <;>
+  |           (try {
+  |             have h₉ : n ≤ 334 := by
+  |               nlinarith
+  | ... (212 more lines)
+---- mathd_numbertheory_552 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 3 fixing rounds, 2093 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Let $f(x) = 12x+7$ and $g(x) = 5x+2$ whenever $x$ is a positive integer. Define $h(x)$ to be the greatest common divisor of $f(x)$ and $g(x)$. What is the sum of all possible values of $h(x)$? Show that it is 12.-/
+  | 
+  | theorem mathd_numbertheory_552 (f g h : ℕ+ → ℕ) (h₀ : ∀ x, f x = 12 * x + 7)
+  |     (h₁ : ∀ x, g x = 5 * x + 2) (h₂ : ∀ x, h x = Nat.gcd (f x) (g x)) (h₃ : Fintype (Set.range h)) :
+  |     (∑ k ∈ (Set.range h).toFinset, k) = 12 := by
+  |   have h_div : ∀ (x : ℕ+), (h x) ∣ 11 := by
+  |     intro x
+  |     have h₄ : h x = Nat.gcd (f x) (g x) := h₂ x
+  |     rw [h₄]
+  |     have h₅ : f x = 12 * (x : ℕ) + 7 := by
+  |       simpa [h₀] using h₀ x
+  |     have h₆ : g x = 5 * (x : ℕ) + 2 := by
+  |       simpa [h₁] using h₁ x
+  |     have h₇ : (5 : ℕ) * (12 * (x : ℕ) + 7) = 12 * (5 * (x : ℕ) + 2) + 11 := by
+  |       ring_nf
+  |       <;> norm_cast
+  |       <;> simp [h₀, h₁]
+  |       <;> ring_nf at *
+  |       <;> omega
+  |     have h₈ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ (12 * (x : ℕ) + 7) := Nat.gcd_dvd_left _ _
+  |     have h₉ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ (5 * (x : ℕ) + 2) := Nat.gcd_dvd_right _ _
+  |     have h₁₀ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ 5 * (12 * (x : ℕ) + 7) := dvd_mul_of_dvd_right h₈ _
+  |     have h₁₁ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ 12 * (5 * (x : ℕ) + 2) := dvd_mul_of_dvd_right h₉ _
+  |     have h₁₂ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ 11 := by
+  |       have h₁₃ : 12 * (5 * (x : ℕ) + 2) + 11 = 5 * (12 * (x : ℕ) + 7) := by linarith
+  |       have h₁₄ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ 12 * (5 * (x : ℕ) + 2) + 11 := by
+  |         rw [h₁₃]
+  |         exact h₁₀
+  |       have h₁₅ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ 12 * (5 * (x : ℕ) + 2) := h₁₁
+  |       -- Use the fact that gcd(12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) divides both 12 * (5 * (x : ℕ) + 2) + 11 and 12 * (5 * (x : ℕ) + 2)
+  |       -- to show that it divides their gcd, which is the same as gcd(12 * (5 * (x : ℕ) + 2), 11)
+  |       have h₁₆ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ Nat.gcd (12 * (5 * (x : ℕ) + 2)) (12 * (5 * (x : ℕ) + 2) + 11) := by
+  |         -- Since d divides both a and b, it divides gcd(a, b)
+  |         exact Nat.dvd_gcd h₁₅ h₁₄
+  |       have h₁₇ : Nat.gcd (12 * (5 * (x : ℕ) + 2)) (12 * (5 * (x : ℕ) + 2) + 11) = Nat.gcd (12 * (5 * (x : ℕ) + 2)) 11 := by
+  |         -- Use the property that gcd(a, b) = gcd(a, b - a)
+  |         have h₁₈ : Nat.gcd (12 * (5 * (x : ℕ) + 2)) (12 * (5 * (x : ℕ) + 2) + 11) = Nat.gcd (12 * (5 * (x : ℕ) + 2)) 11 := by
+  |           rw [show 12 * (5 * (x : ℕ) + 2) + 11 = 12 * (5 * (x : ℕ) + 2) + 11 by rfl]
+  |           -- Use the fact that gcd(a, b) = gcd(a, b - a)
+  |           rw [Nat.gcd_comm]
+  |           -- Simplify the expression using the property of gcd
+  |           <;> simp [Nat.gcd_comm, Nat.gcd_add_mul_right_right]
+  |           <;> ring_nf
+  |           <;> simp [Nat.gcd_comm]
+  |         rw [h₁₈]
+  |       have h₁₈ : Nat.gcd (12 * (x : ℕ) + 7) (5 * (x : ℕ) + 2) ∣ Nat.gcd (12 * (5 * (x : ℕ) + 2)) 11 := by
+  |         rw [h₁₇] at h₁₆
+  |         exact h₁₆
+  |       have h₁₉ : Nat.gcd (12 * (5 * (x : ℕ) + 2)) 11 ∣ 11 := by
+  |         -- Since gcd(a, b) divides b, we have gcd(12 * (5 * (x : ℕ) + 2), 11) divides 11
+  |         apply Nat.gcd_dvd_right
+  |       -- Since d divides gcd(12 * (5 * (x : ℕ) + 2), 11) and gcd(12 * (5 * (x : ℕ) + 2), 11) divides 11, d divides 11
+  |       exact dvd_trans h₁₈ h₁₉
+  | ... (97 more lines)
+---- mathd_numbertheory_711 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, first round, 374 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- The greatest common divisor of positive integers $m$ and $n$ is 8. The least common multiple of $m$ and $n$ is 112. What is the least possible value of $m+n$? Show that it is 72.-/
+  | 
+  | theorem mathd_numbertheory_711 (m n : ℕ) (h₀ : 0 < m ∧ 0 < n) (h₁ : Nat.gcd m n = 8)
+  |     (h₂ : Nat.lcm m n = 112) : 72 ≤ m + n := by
+  |   have h₃ : 8 ∣ m := by
+  |     have h₃₁ : Nat.gcd m n ∣ m := Nat.gcd_dvd_left m n
+  |     rw [h₁] at h₃₁
+  |     exact h₃₁
+  |   
+  |   have h₄ : 8 ∣ n := by
+  |     have h₄₁ : Nat.gcd m n ∣ n := Nat.gcd_dvd_right m n
+  |     rw [h₁] at h₄₁
+  |     exact h₄₁
+  |   
+  |   have h₅ : ∃ a b : ℕ, m = 8 * a ∧ n = 8 * b ∧ Nat.gcd a b = 1 := by
+  |     have h₅₁ : ∃ a : ℕ, m = 8 * a := by
+  |       obtain ⟨a, ha⟩ := h₃
+  |       exact ⟨a, by linarith⟩
+  |     have h₅₂ : ∃ b : ℕ, n = 8 * b := by
+  |       obtain ⟨b, hb⟩ := h₄
+  |       exact ⟨b, by linarith⟩
+  |     obtain ⟨a, ha⟩ := h₅₁
+  |     obtain ⟨b, hb⟩ := h₅₂
+  |     have h₅₃ : Nat.gcd (8 * a) (8 * b) = 8 := by
+  |       rw [ha, hb] at h₁
+  |       exact h₁
+  |     have h₅₄ : Nat.gcd a b = 1 := by
+  |       have h₅₅ : Nat.gcd (8 * a) (8 * b) = 8 * Nat.gcd a b := by
+  |         rw [Nat.gcd_mul_left]
+  |       rw [h₅₅] at h₅₃
+  |       have h₅₆ : 8 * Nat.gcd a b = 8 := by
+  |         linarith
+  |       have h₅₇ : Nat.gcd a b = 1 := by
+  |         omega
+  |       exact h₅₇
+  |     exact ⟨a, b, ha, hb, h₅₄⟩
+  |   
+  |   have h₆ : ∀ (a b : ℕ), m = 8 * a → n = 8 * b → Nat.gcd a b = 1 → a * b = 14 := by
+  |     intro a b hm hn hgcd
+  |     have h₆₁ : m * n = 896 := by
+  |       have h₆₂ : m * n = Nat.gcd m n * Nat.lcm m n := by
+  |         rw [Nat.gcd_mul_lcm]
+  |       rw [h₆₂]
+  |       rw [h₁, h₂]
+  |       <;> norm_num
+  |     rw [hm, hn] at h₆₁
+  |     ring_nf at h₆₁ ⊢
+  |     have h₆₃ : a * b = 14 := by
+  |       nlinarith
+  |     exact h₆₃
+  |   
+  |   have h₇ : ∀ (a b : ℕ), m = 8 * a → n = 8 * b → Nat.gcd a b = 1 → a * b = 14 → 9 ≤ a + b := by
+  |     intro a b hm hn hgcd hab
+  | ... (75 more lines)

@@ -1,0 +1,579 @@
+"""
+test_pgtm.py
+================
+
+Standalone test harness for the **new PGTM** — the contextual, multi-objective,
+budgeted Pareto-UCB bandit derived in the design discussion.
+
+It is a *drop-in replacement* for `steps.pgtm.ParallelGlobalTacticsManager` used by
+`QEDAIOrchestrator`: same constructor kwargs and the same
+`async schedule_and_retrieve(subgoals, total_compute_budget, top_k) -> PGTMResult`
+contract, returning `.subgoal_candidates` with `.subgoal_id /
+.natural_language_statement / .formal_statement / .lemmas`. So the orchestrator
+line
+
+    subgoals_with_candidates = [
+        {"subgoal_id": c.subgoal_id,
+         "natural_language_statement": c.natural_language_statement,
+         "formal_statement": c.formal_statement,
+         "lemmas": c.lemmas}
+        for c in pgtm_result.subgoal_candidates
+    ]
+
+works unchanged.
+
+What is exercised (each maps to a claim from the reformulation):
+  T1  optimistic Pareto front is exactly the non-dominated set
+  T2  cold start gives a finite index (no n_c -> 0 blow-up)
+  T3  global budget constraint is respected (sum cost <= B)
+  T4  density-greedy picks highest value/cost first
+  T5  feedback update is a conjugate Beta increment (mean moves correctly)
+  T6  discounting makes recent Lean outcomes dominate (non-stationarity)
+  T7  GAP fires  <=>  the escalation arm enters the front (weak retrieval),
+      and does NOT fire when a strongly relevant lemma exists
+  T8  interface conformance with QEDAIOrchestrator usage
+  T9  learning: over many rounds the truly-best arm is selected most often
+
+Dependencies: numpy + stdlib only.  Run:  python3 test_new_pgtm.py
+(works without pytest; if pytest is present, `pytest test_new_pgtm.py` also works)
+"""
+
+from __future__ import annotations
+
+import asyncio
+import math
+import re
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Tuple
+
+import numpy as np
+
+# --------------------------------------------------------------------------- #
+# Objective vector (the 7-D Pareto vector shared with DPPS section 4.7)
+# --------------------------------------------------------------------------- #
+OBJECTIVES = [
+    "verifier_progress",   # 0
+    "semantic_match",      # 1
+    "formal_match",        # 2
+    "lemma_relevance",     # 3   <- the discriminator used by the gap trigger
+    "tactic_reliability",  # 4
+    "simplicity",          # 5
+    "repairability",       # 6
+]
+D = len(OBJECTIVES)
+REL = OBJECTIVES.index("lemma_relevance")
+ESCALATE = "ESCALATE"
+TACTIC_SKELETONS = ["exact", "apply", "rw", "simp", "linarith"]
+
+
+# --------------------------------------------------------------------------- #
+# Mocked external dependencies (no Lean / LLM / real vector DB)
+# --------------------------------------------------------------------------- #
+@dataclass
+class Lemma:
+    id: str
+    statement: str
+    namespace: str = "Mathlib"
+
+
+@dataclass
+class RetrievalResult:
+    lemmas: List[Lemma]
+    scores: List[float]
+
+
+class MockLemmaRetriever:
+    """Mimics LemmaRetriever.batch_retrieve(queries, top_k) -> List[RetrievalResult]."""
+
+    def __init__(self, table: Optional[Dict[str, RetrievalResult]] = None,
+                 default: Optional[RetrievalResult] = None):
+        self.table = table or {}
+        self.default = default or RetrievalResult([], [])
+
+    def batch_retrieve(self, queries: List[str], top_k: int = 5) -> List[RetrievalResult]:
+        out = []
+        for q in queries:
+            r = self.table.get(q, self.default)
+            out.append(RetrievalResult(r.lemmas[:top_k], r.scores[:top_k]))
+        return out
+
+
+# --------------------------------------------------------------------------- #
+# Result dataclasses matching the orchestrator's contract
+# --------------------------------------------------------------------------- #
+@dataclass
+class SubgoalCandidates:
+    subgoal_id: int
+    natural_language_statement: str
+    formal_statement: str
+    lemmas: List[Dict[str, Any]]
+    gap_fired: bool = False              # escalation arm is on the optimistic front
+    front_arm_keys: List[str] = field(default_factory=list)
+    allocated_cost: float = 0.0
+
+
+@dataclass
+class PGTMResult:
+    success: bool
+    subgoal_candidates: List[SubgoalCandidates]
+    total_cost_used: float = 0.0
+    rounds: int = 0
+    error_message: Optional[str] = None
+
+
+# --------------------------------------------------------------------------- #
+# Bandit primitives
+# --------------------------------------------------------------------------- #
+class BetaPosterior:
+    """Conjugate Beta-Bernoulli sufficient statistics with optional discounting.
+
+    This *is* the paper's Success/Failure feedback memory, made rigorous: an
+    online update is a discounted pseudo-count increment, no retraining.
+    """
+
+    __slots__ = ("a", "b")
+
+    def __init__(self, a0: float, b0: float):
+        self.a = float(a0)
+        self.b = float(b0)
+
+    @property
+    def mean(self) -> float:
+        return self.a / (self.a + self.b)
+
+    @property
+    def n_eff(self) -> float:                  # pseudo-count -> never zero
+        return self.a + self.b
+
+    def update(self, reward: float, gamma: float = 1.0) -> None:
+        r = min(1.0, max(0.0, float(reward)))
+        self.a = self.a * gamma + r
+        self.b = self.b * gamma + (1.0 - r)
+
+
+@dataclass
+class Arm:
+    key: str
+    kind: str                                  # "prove" | "escalate"
+    family: str
+    lemmas: List[Dict[str, Any]]
+    prior: List[Tuple[float, float]]           # (a0,b0) per objective
+    cost: float
+
+
+def _head_symbol(s: str) -> str:
+    s = s or ""
+    m = re.search(r":\s*([^\s,;]+)", s)        # token after a colon
+    if m:
+        return m.group(1)
+    toks = re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", s)
+    return toks[0] if toks else "?"
+
+
+def _namespace(s: str) -> str:
+    m = re.search(r"([A-Z][A-Za-z0-9]*)\.", s or "")
+    return m.group(1) if m else "_"
+
+
+def fingerprint(subgoal: Dict[str, Any]) -> Tuple[str, str, str]:
+    """kappa(g): the same fingerprint SERA-VGP uses for repair memory."""
+    formal = subgoal.get("formal_statement") or subgoal.get("statement") or ""
+    return (_head_symbol(formal), _namespace(formal), subgoal.get("category", "generic"))
+
+
+def pareto_front(arm_keys: List[str], vectors: Dict[str, np.ndarray],
+                 eps: float = 1e-9) -> List[str]:
+    """Non-dominated set on index vectors (componentwise >=, strict on one)."""
+    front = []
+    for a in arm_keys:
+        va = vectors[a]
+        dominated = any(
+            (a != b)
+            and np.all(vectors[b] >= va - eps)
+            and np.any(vectors[b] > va + eps)
+            for b in arm_keys
+        )
+        if not dominated:
+            front.append(a)
+    return front
+
+
+# --------------------------------------------------------------------------- #
+# The NEW PGTM
+# --------------------------------------------------------------------------- #
+class ParetoUCBTacticsManager:
+    """Contextual multi-objective budgeted Pareto-UCB scheduler.
+
+    Drop-in for ParallelGlobalTacticsManager: same constructor kwargs accepted
+    (lemma_retriever, pareto_alpha, ucb_exploration_weight) plus new knobs.
+    """
+
+    def __init__(
+        self,
+        lemma_retriever,
+        pareto_alpha: float = 0.1,             # diversity weight lambda
+        ucb_exploration_weight: float = 1.414,  # confidence-radius coefficient (~sqrt 2)
+        gamma: float = 0.97,                   # discount for non-stationarity
+        prove_cost: float = 10.0,
+        escalate_cost: float = 60.0,
+        rng_seed: int = 0,
+    ):
+        self.lemma_retriever = lemma_retriever
+        self.lam = pareto_alpha
+        self.c = ucb_exploration_weight
+        self.gamma = gamma
+        self.prove_cost = prove_cost
+        self.escalate_cost = escalate_cost
+        self.rng = np.random.default_rng(rng_seed)
+        # memory: (kappa, arm_key) -> [BetaPosterior per objective]
+        self.memory: Dict[Tuple, List[BetaPosterior]] = {}
+        self.t = 0                              # global round counter
+
+    # ---- posterior bookkeeping ------------------------------------------- #
+    def _post(self, kappa, arm: Arm) -> List[BetaPosterior]:
+        k = (kappa, arm.key)
+        if k not in self.memory:
+            self.memory[k] = [BetaPosterior(a0, b0) for (a0, b0) in arm.prior]
+        return self.memory[k]
+
+    def update(self, kappa, arm_key: str, reward_vec: np.ndarray) -> None:
+        """Feedback hook: fold a Lean/verifier outcome into the posteriors."""
+        k = (kappa, arm_key)
+        if k not in self.memory:                # initialise neutral if unseen
+            self.memory[k] = [BetaPosterior(1.0, 1.0) for _ in range(D)]
+        for r, post in enumerate(self.memory[k]):
+            post.update(reward_vec[r], gamma=self.gamma)
+
+    # ---- index + front --------------------------------------------------- #
+    def _index_vectors(self, kappa, arms: List[Arm]) -> Dict[str, np.ndarray]:
+        nA = max(1, len(arms))
+        ln_arg = max(1.0, self.t * D * (nA ** 0.25))
+        log_t = math.log(ln_arg)
+        vecs: Dict[str, np.ndarray] = {}
+        for arm in arms:
+            post = self._post(kappa, arm)
+            idx = np.empty(D)
+            for r in range(D):
+                mean = post[r].mean
+                radius = self.c * math.sqrt(log_t / post[r].n_eff)   # finite: n_eff>0
+                idx[r] = mean + radius
+            vecs[arm.key] = idx
+        return vecs
+
+    # ---- arm construction ------------------------------------------------ #
+    def _build_arms(self, retrieval: RetrievalResult) -> List[Arm]:
+        # group retrieved lemmas into families by namespace
+        families: Dict[str, List[Tuple[Lemma, float]]] = {}
+        for lem, sc in zip(retrieval.lemmas, retrieval.scores):
+            families.setdefault(lem.namespace, []).append((lem, sc))
+
+        arms: List[Arm] = []
+        for fam, items in families.items():
+            best_sim = max(s for _, s in items)
+            lemmas_payload = [
+                {"id": l.id, "statement": l.statement, "score": s} for l, s in items
+            ]
+            # prior: relevance objective seeded from similarity (pseudocount ~5);
+            # other objectives neutral Beta(1,1)
+            prior = [(1.0, 1.0)] * D
+            prior[REL] = (1.0 + 4.0 * best_sim, 1.0 + 4.0 * (1.0 - best_sim))
+            for skel in TACTIC_SKELETONS:
+                arms.append(Arm(
+                    key=f"{skel}|{fam}", kind="prove", family=fam,
+                    lemmas=lemmas_payload, prior=list(prior), cost=self.prove_cost,
+                ))
+        # the escalation arm: moderate, confident prior on every objective
+        arms.append(Arm(
+            key=ESCALATE, kind="escalate", family=ESCALATE, lemmas=[],
+            prior=[(3.0, 3.0)] * D, cost=self.escalate_cost,
+        ))
+        return arms
+
+    def _scalar_value(self, idx: np.ndarray, w: np.ndarray) -> float:
+        return float(np.dot(w, idx))
+
+    # ---- global budgeted selection (density-greedy knapsack) ------------- #
+    @staticmethod
+    def _families_in(chosen: List[Arm]) -> set:
+        return {a.family for a in chosen}
+
+    def _allocate(self, candidate_arms: List[Tuple[int, Arm, float]],
+                  budget: float) -> List[Tuple[int, Arm]]:
+        """candidate_arms: (subgoal_id, arm, scalar_value). Returns chosen list."""
+        chosen: List[Tuple[int, Arm]] = []
+        chosen_arms: List[Arm] = []
+        remaining = budget
+        pool = list(candidate_arms)
+        while pool:
+            best, best_ratio = None, -math.inf
+            fams_before = self._families_in(chosen_arms)
+            for cand in pool:
+                _, arm, val = cand
+                if arm.cost > remaining + 1e-9:
+                    continue
+                fams_after = fams_before | {arm.family}
+                marg = val + self.lam * (len(fams_after) - len(fams_before))
+                ratio = marg / arm.cost
+                if ratio > best_ratio:
+                    best_ratio, best = ratio, cand
+            if best is None:
+                break
+            sg_id, arm, _ = best
+            chosen.append((sg_id, arm))
+            chosen_arms.append(arm)
+            remaining -= arm.cost
+            pool.remove(best)
+        return chosen
+
+    # ---- main entry point (matches orchestrator) ------------------------- #
+    async def schedule_and_retrieve(
+        self,
+        subgoals: List[Dict[str, Any]],
+        total_compute_budget: float = 600.0,
+        top_k: int = 5,
+    ) -> PGTMResult:
+        try:
+            self.t += 1
+            queries = [sg.get("statement", "") for sg in subgoals]
+            retrievals = self.lemma_retriever.batch_retrieve(queries, top_k=top_k)
+            w = self.rng.dirichlet(np.ones(D))          # random scalarization weight
+
+            per_subgoal_front: Dict[int, List[str]] = {}
+            per_subgoal_arms: Dict[int, List[Arm]] = {}
+            per_subgoal_vecs: Dict[int, Dict[str, np.ndarray]] = {}
+            floor_arms: List[Tuple[int, Arm, float]] = []
+            extra_arms: List[Tuple[int, Arm, float]] = []
+
+            for sid, (sg, ret) in enumerate(zip(subgoals, retrievals)):
+                kappa = fingerprint(sg)
+                arms = self._build_arms(ret)
+                if not arms:                              # no retrieval at all -> escalate-only
+                    arms = self._build_arms(RetrievalResult([], []))
+                vecs = self._index_vectors(kappa, arms)
+                front_keys = pareto_front([a.key for a in arms], vecs)
+
+                per_subgoal_arms[sid] = arms
+                per_subgoal_vecs[sid] = vecs
+                per_subgoal_front[sid] = front_keys
+
+                front_arms = [a for a in arms if a.key in front_keys]
+                # floor: guarantee each subgoal at least its best front arm
+                best_arm = max(front_arms, key=lambda a: self._scalar_value(vecs[a.key], w))
+                floor_arms.append((sid, best_arm, self._scalar_value(vecs[best_arm.key], w)))
+                for a in front_arms:
+                    if a.key != best_arm.key:
+                        extra_arms.append((sid, a, self._scalar_value(vecs[a.key], w)))
+
+            # reserve floors, then knapsack the rest of the global budget
+            floor_cost = sum(a.cost for _, a in [(s, a) for s, a, _ in floor_arms])
+            chosen = [(s, a) for s, a, _ in floor_arms]
+            extra_chosen = self._allocate(extra_arms, max(0.0, total_compute_budget - floor_cost))
+            chosen += extra_chosen
+
+            # assemble per-subgoal candidates
+            chosen_by_sid: Dict[int, List[Arm]] = {}
+            for sid, arm in chosen:
+                chosen_by_sid.setdefault(sid, []).append(arm)
+
+            candidates: List[SubgoalCandidates] = []
+            total_cost = 0.0
+            for sid, sg in enumerate(subgoals):
+                arms_here = chosen_by_sid.get(sid, [])
+                lemmas: List[Dict[str, Any]] = []
+                seen_ids = set()
+                for a in arms_here:
+                    total_cost += a.cost
+                    for lem in a.lemmas:
+                        if lem["id"] not in seen_ids:
+                            seen_ids.add(lem["id"])
+                            lemmas.append(lem)
+                gap = ESCALATE in per_subgoal_front[sid]
+                candidates.append(SubgoalCandidates(
+                    subgoal_id=sid,
+                    natural_language_statement=sg.get("natural_language_statement",
+                                                       sg.get("statement", "")),
+                    formal_statement=sg.get("formal_statement", sg.get("statement", "")),
+                    lemmas=lemmas,
+                    gap_fired=gap,
+                    front_arm_keys=per_subgoal_front[sid],
+                    allocated_cost=sum(a.cost for a in arms_here),
+                ))
+
+            return PGTMResult(success=True, subgoal_candidates=candidates,
+                              total_cost_used=total_cost, rounds=self.t)
+        except Exception as exc:  # pragma: no cover - defensive, mirrors orchestrator
+            return PGTMResult(success=False, subgoal_candidates=[],
+                              error_message=str(exc))
+
+
+# =========================================================================== #
+#                                   TESTS                                     #
+# =========================================================================== #
+def _strong_retriever() -> MockLemmaRetriever:
+    good = RetrievalResult(
+        lemmas=[Lemma("Nat.add_comm", "a + b = b + a", "Nat"),
+                Lemma("Nat.add_zero", "a + 0 = a", "Nat")],
+        scores=[0.91, 0.85],
+    )
+    return MockLemmaRetriever(table={"sg-strong": good})
+
+
+def _weak_retriever() -> MockLemmaRetriever:
+    weak = RetrievalResult(
+        lemmas=[Lemma("Misc.foo", "unrelated", "Misc")],
+        scores=[0.10],
+    )
+    return MockLemmaRetriever(table={"sg-weak": weak})
+
+
+def test_T1_pareto_front_is_nondominated():
+    vecs = {
+        "a": np.array([0.9, 0.1]),
+        "b": np.array([0.1, 0.9]),
+        "c": np.array([0.5, 0.5]),
+        "d": np.array([0.4, 0.4]),   # dominated by c
+    }
+    front = set(pareto_front(list(vecs), vecs))
+    assert front == {"a", "b", "c"}, front
+    # double-check no front member dominates another
+    for x in front:
+        for y in front:
+            if x != y:
+                assert not (np.all(vecs[y] >= vecs[x]) and np.any(vecs[y] > vecs[x]))
+
+
+def test_T2_cold_start_index_finite():
+    mgr = ParetoUCBTacticsManager(_strong_retriever())
+    arms = mgr._build_arms(_strong_retriever().batch_retrieve(["sg-strong"])[0])
+    vecs = mgr._index_vectors(fingerprint({"statement": "sg-strong"}), arms)
+    for k, v in vecs.items():
+        assert np.all(np.isfinite(v)), (k, v)   # no n_c -> 0 blow-up / NaN
+
+
+def test_T3_budget_respected():
+    subgoals = [{"statement": "sg-strong"} for _ in range(4)]
+    mgr = ParetoUCBTacticsManager(_strong_retriever(), prove_cost=10, escalate_cost=60)
+    res = asyncio.run(mgr.schedule_and_retrieve(subgoals, total_compute_budget=85.0, top_k=5))
+    assert res.success
+    assert res.total_cost_used <= 85.0 + 1e-6, res.total_cost_used
+
+
+def test_T4_density_greedy_orders_by_value_per_cost():
+    mgr = ParetoUCBTacticsManager(_strong_retriever(), pareto_alpha=0.0)  # diversity off
+    A = Arm("A", "prove", "fA", [], [(1, 1)] * D, cost=10.0)
+    B = Arm("B", "prove", "fB", [], [(1, 1)] * D, cost=10.0)
+    C = Arm("C", "prove", "fC", [], [(1, 1)] * D, cost=10.0)
+    cands = [(0, A, 9.0), (0, B, 5.0), (0, C, 1.0)]
+    chosen = mgr._allocate(cands, budget=20.0)        # room for 2
+    assert [a.key for _, a in chosen] == ["A", "B"], [a.key for _, a in chosen]
+
+
+def test_T5_conjugate_update_moves_mean():
+    mgr = ParetoUCBTacticsManager(_strong_retriever())
+    kappa = ("h", "Nat", "generic")
+    mgr.memory[(kappa, "exact|Nat")] = [BetaPosterior(1, 1) for _ in range(D)]
+    before = mgr.memory[(kappa, "exact|Nat")][0].mean
+    for _ in range(20):                               # success on objective 0
+        mgr.update(kappa, "exact|Nat", np.ones(D))
+    after = mgr.memory[(kappa, "exact|Nat")][0].mean
+    assert after > before and after > 0.8, (before, after)
+
+
+def test_T6_discounting_favours_recent():
+    p = BetaPosterior(1, 1)
+    for _ in range(30):
+        p.update(1.0, gamma=0.9)                      # long run of successes
+    high = p.mean
+    for _ in range(10):
+        p.update(0.0, gamma=0.9)                      # recent failures
+    low = p.mean
+    assert low < high - 0.3, (high, low)              # recency visibly dominates
+
+
+def test_T7_gap_trigger_equals_escalation_on_front():
+    # strong retrieval -> a prove arm dominates escalation -> no gap
+    mgr_s = ParetoUCBTacticsManager(_strong_retriever())
+    res_s = asyncio.run(mgr_s.schedule_and_retrieve([{"statement": "sg-strong"}]))
+    assert res_s.subgoal_candidates[0].gap_fired is False
+    assert ESCALATE not in res_s.subgoal_candidates[0].front_arm_keys
+
+    # weak retrieval -> escalation is non-dominated -> gap fires
+    mgr_w = ParetoUCBTacticsManager(_weak_retriever())
+    res_w = asyncio.run(mgr_w.schedule_and_retrieve([{"statement": "sg-weak"}]))
+    assert res_w.subgoal_candidates[0].gap_fired is True
+    assert ESCALATE in res_w.subgoal_candidates[0].front_arm_keys
+
+
+def test_T8_orchestrator_interface_conformance():
+    """Reproduce exactly how QEDAIOrchestrator consumes the PGTM result."""
+    subgoals = [{"statement": "sg-strong", "natural_language_statement": "nl",
+                 "formal_statement": "a + b = b + a"}]
+    mgr = ParetoUCBTacticsManager(_strong_retriever(), pareto_alpha=0.1,
+                                  ucb_exploration_weight=1.414)
+    res = asyncio.run(mgr.schedule_and_retrieve(subgoals, total_compute_budget=600.0, top_k=5))
+    assert res.success and hasattr(res, "subgoal_candidates")
+    subgoals_with_candidates = [
+        {
+            "subgoal_id": c.subgoal_id,
+            "natural_language_statement": c.natural_language_statement,
+            "formal_statement": c.formal_statement,
+            "lemmas": c.lemmas,
+        }
+        for c in res.subgoal_candidates
+    ]
+    d = subgoals_with_candidates[0]
+    assert set(d) == {"subgoal_id", "natural_language_statement",
+                      "formal_statement", "lemmas"}
+    assert isinstance(d["lemmas"], list)
+    if d["lemmas"]:
+        assert set(d["lemmas"][0]) >= {"id", "statement", "score"}
+
+
+def test_T9_bandit_learns_best_arm():
+    """Greedy-on-optimistic-index converges to the truly best arm."""
+    mgr = ParetoUCBTacticsManager(_strong_retriever(), rng_seed=1)
+    kappa = ("learn", "Nat", "generic")
+    arms = [Arm(k, "prove", k, [], [(1, 1)] * D, 10.0) for k in ("A", "B", "C")]
+    true_means = {"A": 0.3, "B": 0.8, "C": 0.45}      # B is best
+    rng = np.random.default_rng(7)
+    counts = {a.key: 0 for a in arms}
+    for _ in range(400):
+        mgr.t += 1
+        vecs = mgr._index_vectors(kappa, arms)
+        # scalarize on the verifier-progress objective for a clean 1-D bandit
+        pick = max(arms, key=lambda a: vecs[a.key][0])
+        counts[pick.key] += 1
+        reward = np.zeros(D)
+        reward[0] = 1.0 if rng.random() < true_means[pick.key] else 0.0
+        mgr.update(kappa, pick.key, reward)
+    assert max(counts, key=counts.get) == "B", counts
+    est_B = mgr.memory[(kappa, "B")][0].mean
+    assert abs(est_B - true_means["B"]) < 0.2, (est_B, counts)
+
+
+# --------------------------------------------------------------------------- #
+# Minimal runner (works without pytest)
+# --------------------------------------------------------------------------- #
+def _run_all() -> int:
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    failures = 0
+    for t in tests:
+        name = t.__name__
+        try:
+            t()
+            print(f"  PASS  {name}")
+        except AssertionError as e:
+            failures += 1
+            print(f"  FAIL  {name}: {e}")
+        except Exception as e:  # pragma: no cover
+            failures += 1
+            print(f"  ERROR {name}: {type(e).__name__}: {e}")
+    print("-" * 60)
+    print(f"{len(tests) - failures}/{len(tests)} passed")
+    return failures
+
+
+if __name__ == "__main__":
+    import sys
+    print("Testing NEW PGTM (Pareto-UCB contextual bandit)\n" + "-" * 60)
+    sys.exit(1 if _run_all() else 0)

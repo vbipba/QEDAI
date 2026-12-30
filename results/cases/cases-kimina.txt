@@ -1,0 +1,409 @@
+==== case dump: v2 against selfcorrect ====
+  v2: 244 problems; selfcorrect: 244 problems; 244 in common
+
+A. Only v2 solved, by a stage after step 1: 4 problems
+---- aime_1990_p4 | 2 sketch + gap proofs | 2469 s | step 1: 4 fixing rounds, 39 samples, 1 cut-off replies
+  sketch: sketches 12, Lean-valid 5, gaps 5, proved 5
+  selfcorrect: step 1 failed, later stages did not run, step 1: 4 fixing rounds, 40 samples
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | theorem qedai_hole_12 (x : ℝ) (h₀ : 0 < x) (h₁ : x ^ 2 - 10 * x - 29 ≠ 0) (h₂ : x ^ 2 - 10 * x - 45 ≠ 0)
+  |   (h₃ : x ^ 2 - 10 * x - 69 ≠ 0)
+  |   (h₄ : 1 / (x ^ 2 - 10 * x - 29) + 1 / (x ^ 2 - 10 * x - 45) - 2 / (x ^ 2 - 10 * x - 69) = 0) :
+  |   ∃ y, y = x ^ 2 - 10 * x ∧ 1 / (y - 29) + 1 / (y - 45) - 2 / (y - 69) = 0 := by 
+  |   refine' ⟨x ^ 2 - 10 * x, rfl, ?_⟩
+  |   have eq1 : x ^ 2 - 10 * x - 29 = (x ^ 2 - 10 * x) - 29 := by ring
+  |   have eq2 : x ^ 2 - 10 * x - 45 = (x ^ 2 - 10 * x) - 45 := by ring
+  |   have eq3 : x ^ 2 - 10 * x - 69 = (x ^ 2 - 10 * x) - 69 := by ring
+  |   rw [eq1, eq2, eq3] at h₄
+  |   all_goals try simpa using h₄
+  | 
+  | theorem qedai_hole_13 (x : ℝ) (h₀ : 0 < x) (h₁ : x ^ 2 - 10 * x - 29 ≠ 0) (h₂ : x ^ 2 - 10 * x - 45 ≠ 0)
+  |   (h₃ : x ^ 2 - 10 * x - 69 ≠ 0)
+  |   (h₄ : 1 / (x ^ 2 - 10 * x - 29) + 1 / (x ^ 2 - 10 * x - 45) - 2 / (x ^ 2 - 10 * x - 69) = 0)
+  |   (h_y_def : ∃ y, y = x ^ 2 - 10 * x ∧ 1 / (y - 29) + 1 / (y - 45) - 2 / (y - 69) = 0) : x ^ 2 - 10 * x = 39 := by
+  |   rcases h_y_def with ⟨y, hy_eq, h_eq⟩
+  |   have h1 : y - 29 ≠ 0 := by
+  |     intro h
+  |     have h1 : x ^ 2 - 10 * x - 29 = 0 := by
+  |       have eq1 : y = x ^ 2 - 10 * x := by linarith [hy_eq]
+  |       have eq2 : y - 29 = 0 := by linarith
+  |       rw [eq1] at eq2
+  |       linarith
+  |     tauto
+  |   have h2 : y - 45 ≠ 0 := by
+  |     intro h
+  |     have h2 : x ^ 2 - 10 * x - 45 = 0 := by
+  |       have eq1 : y = x ^ 2 - 10 * x := by linarith [hy_eq]
+  |       have eq2 : y - 45 = 0 := by linarith
+  |       rw [eq1] at eq2
+  |       linarith
+  |     tauto
+  |   have h3 : y - 69 ≠ 0 := by
+  |     intro h
+  |     have h3 : x ^ 2 - 10 * x - 69 = 0 := by
+  |       have eq1 : y = x ^ 2 - 10 * x := by linarith [hy_eq]
+  |       have eq2 : y - 69 = 0 := by linarith
+  |       rw [eq1] at eq2
+  |       linarith
+  |     tauto
+  |   field_simp [h1, h2, h3] at h_eq
+  |   have hy_eq2 : y = 39 := by
+  |     nlinarith
+  |   have h_eq3 : x ^ 2 - 10 * x = 39 := by
+  |     have eq1 : y = x ^ 2 - 10 * x := by linarith [hy_eq]
+  |     have eq2 : y = 39 := by linarith [hy_eq2]
+  |     linarith
+  |   linarith
+  | 
+  | theorem qedai_hole_4 (x : ℝ) (h₀ : 0 < x) (h₁ : x ^ 2 - 10 * x - 29 ≠ 0) (h₂ : x ^ 2 - 10 * x - 45 ≠ 0)
+  |   (h₃ : x ^ 2 - 10 * x - 69 ≠ 0)
+  |   (h₄ : 1 / (x ^ 2 - 10 * x - 29) + 1 / (x ^ 2 - 10 * x - 45) - 2 / (x ^ 2 - 10 * x - 69) = 0) :
+  |   x ^ 2 - 10 * x = 39 := by
+  | ... (68 more lines)
+---- amc12b_2021_p1 | 3 refinement: model repair | 4686 s | step 1: 2 fixing rounds, 23 samples
+  sketch: sketches 20, Lean-valid 6, gaps 12, proved 4, by search 1
+  refinement: candidates 1, model rounds 1, model verified 1
+  selfcorrect: step 1 failed, later stages did not run, step 1: 4 fixing rounds, 40 samples
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | theorem qedai_hole_1 : 9 < 3 * π ∧ 3 * π < 10 := by
+  |   exact ⟨by linarith [Real.pi_gt_three], by linarith [Real.pi_lt_d6]⟩
+  | 
+  | theorem qedai_hole_4 : (Finset.Icc (-9) 9).card = 19 := by
+  |   rfl
+  | 
+  | /-- How many integer values of $x$ satisfy $|x|<3\pi$?
+  | 
+  | $\textbf{(A)} ~9 \qquad\textbf{(B)} ~10 \qquad\textbf{(C)} ~18 \qquad\textbf{(D)} ~19 \qquad\textbf{(E)} Show that it is \textbf{(D)} ~19.-/
+  | theorem amc12b_2021_p1 (S : Finset ℤ) (h₀ : ∀ x : ℤ, x ∈ S ↔ ↑(abs x) < 3 * Real.pi) :
+  |     S.card = 19 := by
+  |   have h_pi_bounds : (9 : ℝ) < 3 * Real.pi ∧ 3 * Real.pi < (10 : ℝ) := by
+  |     exact qedai_hole_1
+  |   have h_equiv : ∀ (x : ℤ), (↑(abs x) < 3 * Real.pi) ↔ (abs x ≤ 9) := by
+  |     intro x
+  |     constructor
+  |     · -- Assume ↑|x| < 3 * Real.pi, prove |x| ≤ 9
+  |       intro h
+  |       by_contra h2
+  |       push_neg at h2
+  |       have h2' : abs x ≥ 10 := by omega
+  |       have h3 : (abs x : ℝ) ≥ (10 : ℝ) := by exact_mod_cast h2'
+  |       have h4 : (abs x : ℝ) < (3 * Real.pi : ℝ) := by
+  |         simpa using h
+  |       have h5 : (10 : ℝ) < (10 : ℝ) := by
+  |         nlinarith [h4, h3, h_pi_bounds.right]
+  |       linarith
+  |     · -- Assume |x| ≤ 9, prove ↑|x| < 3 * Real.pi
+  |       intro h
+  |       have h1 : abs x ≤ 9 := h
+  |       have h2 : abs x < 10 := by omega
+  |       have h3 : (abs x : ℝ) < (10 : ℝ) := by exact_mod_cast h2
+  |       have h4 : (abs x : ℝ) < (3 * Real.pi : ℝ) := by
+  |         have h5 : (9 : ℝ) < (3 * Real.pi : ℝ) := h_pi_bounds.left
+  |         have h6 : (abs x : ℝ) ≤ (9 : ℝ) := by exact_mod_cast h1
+  |         nlinarith
+  |       simpa using h4
+  |   have h_mem : ∀ x : ℤ, x ∈ S ↔ abs x ≤ 9 := by
+  |     intro x
+  |     have h1 : x ∈ S ↔ (↑(abs x) < 3 * Real.pi) := by
+  |       specialize h₀ x
+  |       simpa using h₀
+  |     rw [h1]
+  |     have h2 : (↑(abs x) : ℝ) < (3 * Real.pi : ℝ) ↔ abs x ≤ 9 := by
+  |       apply h_equiv x
+  |     rw [h2]
+  |   have h_S_eq : S = Finset.Icc (-9 : ℤ) 9 := by
+  |     have h1 : ∀ x : ℤ, x ∈ S ↔ x ∈ (Finset.Icc (-9 : ℤ) 9) := by
+  |       intro x
+  |       have h2 : x ∈ S ↔ abs x ≤ 9 := h_mem x
+  |       have h3 : x ∈ (Finset.Icc (-9 : ℤ) 9) ↔ abs x ≤ 9 := by
+  |         simp [abs_le]
+  |       rw [h2, h3]
+  | ... (8 more lines)
+---- mathd_numbertheory_321 | 3 refinement: rule repair | 2327 s | step 1: 4 fixing rounds, 39 samples, 2 cut-off replies
+  sketch: sketches 24, Lean-valid 5, gaps 12, refuted 1, name hints 1
+  refinement: candidates 1, rule repairs 1, rule verified 1
+  selfcorrect: step 1 failed, later stages did not run, step 1: 4 fixing rounds, 40 samples, 2 cut-off replies
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Notice that  \[35\cdot40=1400.\]Find some integer $n$ with $0\leq n<1399$ such that $n$ is the multiplicative inverse to 160 modulo 1399. Show that it is 1058.-/
+  | 
+  | theorem mathd_numbertheory_321 (n : ZMod 1399) (h₁ : n = 160⁻¹) : n = 1058 := by
+  |   assumption
+---- numbertheory_2pownm1prime_nprime | 2 sketch + gap proofs (gap search used) | 2367 s | step 1: 4 fixing rounds, 40 samples
+  sketch: sketches 8, Lean-valid 3, gaps 2, proved 2, by search 1
+  selfcorrect: step 1 failed, later stages did not run, step 1: 4 fixing rounds, 40 samples, 4 cut-off replies
+  verified proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | theorem qedai_hole_2 (n : ℕ) (h₀ : 0 < n) (h₁ : Nat.Prime (2 ^ n - 1)) : 1 < n := by
+  |   by_contra h
+  |   push_neg at h
+  |   have h2 : n ≤ 1 := by linarith
+  |   have h3 : n = 1 := by 
+  |     omega
+  |   rw [h3] at h₁
+  |   norm_num at h₁
+  | 
+  | theorem qedai_hole_3 (n : ℕ) (h₀ : 0 < n) (h₁ : Nat.Prime (2 ^ n - 1)) (h_n_gt_one : 1 < n) : Nat.Prime n := by
+  |   exact Prime.of_mersenne h₁
+  | 
+  | /-- Show that if $n$ is a positive integer and $2^n - 1$ is prime, then $n$ is prime.-/
+  | 
+  | theorem numbertheory_2pownm1prime_nprime (n : ℕ) (h₀ : 0 < n) (h₁ : Nat.Prime (2 ^ n - 1)) : Nat.Prime n := by
+  |   -- Step 1: Show that n > 1. If n=1, 2^1-1=1 is not prime, contradicting h₁.
+  |   have h_n_gt_one : 1 < n := by
+  |     (
+  |         exact qedai_hole_2 n h₀ h₁
+  |       )
+  | 
+  |   -- Step 2: Use the contrapositive approach. Assume n is not prime and derive a contradiction.
+  |   -- Since n > 1, if n is not prime, it is composite.
+  |   have h_main : Nat.Prime n := by
+  |     (
+  |         exact qedai_hole_3 n h₀ h₁ h_n_gt_one
+  |       )
+  | 
+  |   exact h_main
+
+B. Only v2 solved, in step 1 (same code as the baseline: run-to-run noise): 2
+  algebra_ineq_nto1onlt2m1on                         1 whole proof, first round                 142 s
+  amc12a_2021_p19                                    1 whole proof, after 1 fixing round       1441 s
+
+C. Only selfcorrect solved: 3 problems
+---- algebra_sum1onsqrt2to1onsqrt10000lt198 | v2: valid sketch, a gap stayed unproved | 4592 s | step 1: 4 fixing rounds, 33 samples, 4 cut-off replies
+  failure category: sketch_unsolved
+  sketch: sketches 35, Lean-valid 6, gaps 14, proved 2, name hints 9
+  refinement: candidates 5, rule repairs 3, model rounds 3, replans 1
+  error: Sketch-and-prove: 2 of 10 gaps proved in 4 compiled sketch(es); no complete proof
+  Lean output, last 12 lines of 127:
+  > Unknown constant `intervalIntegral.integral_eq_sub_of_hasDeriv_at_of_le`
+  > Lean 4 code snippet with error:
+  > ```lean4
+  > 008   theorem qedai_hole_3 : ∫ (x : ℝ) in 1..10000, 1 / √x = 198 := by
+  > 009     have h4 : ∫ (x : ℝ) in (1 : ℝ)..(10000 : ℝ), (1 / √x) = (2 * √(10000 : ℝ)) - (2 * √(1 : ℝ)) := by
+  > 010 >     apply intervalIntegral.integral_eq_sub_of_hasDeriv_at_of_le
+  > 011       · -- Show $2 \cdot \sqrt{x}$ is differentiable on $[1, 10000]$
+  > 012        
+  > [Refine] Rule repair: Replace only the failing tactic with `aesop`; Lean: line 18: unsolved goals
+  > [Refine] Round 1: the reply was refused before Lean (forbidden_construct)
+  > [Refine] Round 2: removed `have h1 : (∑ k ∈ Finset.Icc (2 : ℕ) 10000, (1 / Real.sqrt (k : ℝ))) < (198 : ℝ) := by` (4 lines changed); Lean: line 12: unexpected end of input; expected '{'
+  > [Refine] Round 3: added `lemma lemma_ineq : ∀ (n : ℕ), n ≥ 2 → (∑ k ∈ Finset.Icc (2 : ℕ) n, (1 / Real.sqrt (k : ℝ))` (91 lines changed); Lean: line 17: unsolved goals
+  selfcorrect: 1 whole proof, after 2 fixing rounds, 1037 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Show that $\sum_{k=2}^{10000} \frac{1}{\sqrt{k}} < 198$.-/
+  | 
+  | theorem algebra_sum1onsqrt2to1onsqrt10000lt198 :
+  |     (∑ k ∈ Finset.Icc (2 : ℕ) 10000, 1 / Real.sqrt k) < 198 := by
+  |   have h11 : ∀ (N : ℕ), N ≥ 2 → ∑ k ∈ Finset.Icc (2 : ℕ) N, (1 / Real.sqrt k : ℝ) < 2 * (Real.sqrt (N : ℝ) - 1) := by
+  |     intro N hN
+  |     have h101 : ∑ k ∈ Finset.Icc (2 : ℕ) N, (1 / Real.sqrt k : ℝ) < ∑ k ∈ Finset.Icc (2 : ℕ) N, (2 * (Real.sqrt (k : ℝ) - Real.sqrt ((k - 1 : ℝ))) : ℝ) := by
+  |       have h10 : ∀ (k : ℕ), k ≥ 2 → (1 / Real.sqrt (k : ℝ) : ℝ) < 2 * (Real.sqrt (k : ℝ) - Real.sqrt ((k - 1 : ℝ))) := by
+  |         intro k hk
+  |         have h2 : (k : ℝ) ≥ (2 : ℝ) := by exact_mod_cast (show k ≥ (2 : ℕ) by omega)
+  |         have h4 : Real.sqrt (k : ℝ) > 0 := by
+  |           apply Real.sqrt_pos.mpr
+  |           have hk2 : (k : ℝ) > 0 := by
+  |             have hk3 : k ≥ 2 := by omega
+  |             have hk4 : (k : ℝ) ≥ (2 : ℝ) := by exact_mod_cast hk3
+  |             nlinarith
+  |           linarith
+  |         have h5 : Real.sqrt ((k - 1 : ℝ)) > 0 := by
+  |           have h6 : (k - 1 : ℝ) > 0 := by
+  |             have hk3 : k ≥ 2 := by omega
+  |             have hk4 : (k : ℝ) ≥ (2 : ℝ) := by exact_mod_cast hk3
+  |             have h7 : (k - 1 : ℝ) ≥ (1 : ℝ) := by nlinarith
+  |             nlinarith
+  |           apply Real.sqrt_pos.mpr
+  |           all_goals linarith
+  |         have h6 : Real.sqrt (k : ℝ) > Real.sqrt ((k - 1 : ℝ)) := by
+  |           apply Real.sqrt_lt_sqrt
+  |           · -- Show that k - 1 ≥ 0
+  |             have hk3 : k ≥ 2 := by omega
+  |             have hk4 : (k : ℝ) ≥ (2 : ℝ) := by exact_mod_cast hk3
+  |             have h7 : (k - 1 : ℝ) ≥ (1 : ℝ) := by nlinarith
+  |             linarith
+  |           · -- Show that k > k - 1
+  |             have hk3 : k ≥ 2 := by omega
+  |             have hk4 : (k : ℝ) ≥ (2 : ℝ) := by exact_mod_cast hk3
+  |             nlinarith
+  |         have h7 : (1 / Real.sqrt (k : ℝ) : ℝ) < 2 * (Real.sqrt (k : ℝ) - Real.sqrt ((k - 1 : ℝ))) := by
+  |           apply (div_lt_iff₀ (by positivity)).mpr
+  |           nlinarith [Real.sqrt_nonneg (k : ℝ), Real.sqrt_nonneg ((k - 1 : ℝ)), 
+  |             Real.sq_sqrt (show (0 : ℝ) ≤ (k : ℝ) by positivity), 
+  |             Real.sq_sqrt (show (0 : ℝ) ≤ (k - 1 : ℝ) by 
+  |               have hk3 : k ≥ 2 := by omega
+  |               have hk4 : (k : ℝ) ≥ (2 : ℝ) := by exact_mod_cast hk3
+  |               have h7 : (k - 1 : ℝ) ≥ (1 : ℝ) := by nlinarith
+  |               linarith
+  |             ), 
+  |             sq_nonneg (Real.sqrt (k : ℝ) - Real.sqrt ((k - 1 : ℝ))), 
+  |             mul_pos (show 0 < Real.sqrt (k : ℝ) by linarith) (show 0 < Real.sqrt ((k - 1 : ℝ) ) by linarith)
+  |           ]
+  |         exact h7
+  |       apply Finset.sum_lt_sum
+  |       · -- Show that for all k in the set, 1 / sqrt k ≤ 2 * (sqrt k - sqrt (k - 1))
+  |         intro k hk
+  | ... (57 more lines)
+---- imo_1968_p5_1 | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 2 fixing rounds, 1530 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Let $a$ be a positive real number and $f$ be a real function such that $\forall x \in \mathbb{R}, f(x+a)=\frac{1}{2}+\sqrt{f(x)-f(x)^2}$.
+  | Show that there exists a positive real number $b$ such that $\forall x \in \mathbb{R}, f(x+b)=f(x)$.-/
+  | 
+  | theorem imo_1968_p5_1 (a : ℝ) (f : ℝ → ℝ) (h₀ : 0 < a)
+  |     (h₁ : ∀ x, f (x + a) = 1 / 2 + Real.sqrt (f x - f x ^ 2)) : ∃ b > 0, ∀ x, f (x + b) = f x := by
+  |   have h2 : ∀ x : ℝ, f x ≥ 1 / 2 := by
+  |     intro x
+  |     have h3 := h₁ (x - a)
+  |     have h4 : f x ≥ 1 / 2 := by
+  |       have h5 : f (x - a + a) = 1 / 2 + Real.sqrt (f (x - a) - f (x - a) ^ 2) := by
+  |         simpa using h3
+  |       have h6 : x - a + a = x := by ring
+  |       rw [h6] at h5
+  |       have h7 : Real.sqrt (f (x - a) - f (x - a) ^ 2) ≥ 0 := by positivity
+  |       linarith
+  |     exact h4
+  |   use 2 * a
+  |   constructor
+  |   · -- Show b > 0
+  |     nlinarith
+  |   · -- Show that ∀ x, f (x + 2 * a) = f x
+  |     intro x
+  |     have h3 : f (x + 2 * a) = 1 / 2 + Real.sqrt (f (x + a) - f (x + a) ^ 2) := by
+  |       have h4 : f ((x + a) + a) = 1 / 2 + Real.sqrt (f (x + a) - f (x + a) ^ 2) := h₁ (x + a)
+  |       have h5 : (x + a) + a = x + 2 * a := by ring
+  |       rw [h5] at h4
+  |       linarith
+  |     have h6 : f (x + a) = 1 / 2 + Real.sqrt (f x - f x ^ 2) := h₁ x
+  |     have hx1 : f x ≥ 1 / 2 := h2 x
+  |     have hx2 : f x ≤ 1 := by
+  |       by_contra h
+  |       push_neg at h
+  |       have h10 : f (x + a) = 1 / 2 := by
+  |         have h11 : f x - f x ^ 2 < (0 : ℝ) := by nlinarith [sq_pos_of_pos (show 0 < f x - 1 by nlinarith), h]
+  |         have h12 : Real.sqrt (f x - f x ^ 2) = 0 := by
+  |           rw [Real.sqrt_eq_zero']
+  |           nlinarith
+  |         have h13 : f (x + a) = 1 / 2 + Real.sqrt (f x - f x ^ 2) := h₁ x
+  |         rw [h12] at h13
+  |         linarith
+  |       have h14 : f x = 1 / 2 + Real.sqrt (f (x - a) - f (x - a) ^ 2) := by
+  |         have h15 : f (x - a + a) = 1 / 2 + Real.sqrt (f (x - a) - f (x - a) ^ 2) := h₁ (x - a)
+  |         have h16 : x - a + a = x := by ring
+  |         rw [h16] at h15
+  |         linarith
+  |       have h17 : Real.sqrt (f (x - a) - f (x - a) ^ 2) ≥ 0 := by positivity
+  |       have h18 : Real.sqrt (f (x - a) - f (x - a) ^ 2) ≤ (1 / 2 : ℝ) := by
+  |         have h19 : f (x - a) - f (x - a) ^ 2 ≤ (1 / 4 : ℝ) := by
+  |           nlinarith [sq_nonneg (f (x - a) - 1 / 2), h2 (x - a) ]
+  |         have h20 : Real.sqrt (f (x - a) - f (x - a) ^ 2) ≤ Real.sqrt (1 / 4 : ℝ) := Real.sqrt_le_sqrt (by nlinarith)
+  |         have h21 : Real.sqrt (1 / 4 : ℝ) = (1 / 2 : ℝ) := by
+  |           rw [Real.sqrt_eq_iff_mul_self_eq] <;> norm_num
+  |         nlinarith
+  | ... (18 more lines)
+---- induction_pprime_pdvdapowpma | v2: timed out (no telemetry) | 5400 s | step 1: 0 fixing rounds, 0 samples
+  failure category: benchmark_timeout
+  error: Benchmark wall-clock timeout after 5400.0s
+  Lean output: none recorded (timed out)
+  selfcorrect: 1 whole proof, after 1 fixing round, 344 s; its proof:
+  | import Mathlib
+  | import Aesop
+  | 
+  | set_option maxHeartbeats 0
+  | 
+  | open BigOperators Real Nat Topology Rat
+  | 
+  | /-- Let $p$ be a prime number and $a$ a positive integer. Show that $p$ divides $a^p - a$.-/
+  | 
+  | theorem induction_pprime_pdvdapowpma (p a : ℕ) (h₀ : 0 < a) (h₁ : Nat.Prime p) : p ∣ a ^ p - a := by
+  |   have h2 : a ^ p ≡ a [MOD p] := by
+  |     have h3 : Nat.Prime p := h₁
+  |     by_cases h4 : p ∣ a
+  |     · -- If p divides a
+  |       have h5 : a ≡ 0 [MOD p] := by
+  |         exact Nat.modEq_zero_iff_dvd.mpr h4
+  |       have h8 : a ^ p ≡ 0 [MOD p] := by
+  |         have h6 : a ^ p ≡ 0 ^ p [MOD p] := by
+  |           apply Nat.ModEq.pow
+  |           exact h5
+  |         have h7 : 0 ^ p = 0 := by
+  |           have hp2 : p > 0 := by
+  |             exact Nat.Prime.pos h3
+  |           have : 0 ^ p = 0 := by
+  |             apply Nat.zero_pow
+  |             omega
+  |           assumption
+  |         have h11 : 0 ^ p ≡ 0 [MOD p] := by
+  |           rw [show 0 ^ p = 0 by exact h7]
+  |           all_goals simp [Nat.ModEq]
+  |         exact Nat.ModEq.trans h6 h11
+  |       have h10 : a ^ p ≡ a [MOD p] := by
+  |         have h11 : a ^ p ≡ 0 [MOD p] := h8
+  |         have h12 : a ≡ 0 [MOD p] := h5
+  |         exact Nat.ModEq.trans h11 (Nat.ModEq.symm h12)
+  |       exact h10
+  |     · -- If p does not divide a
+  |       have h13 : ¬ p ∣ a := by
+  |         tauto
+  |       have h17 : a.Coprime p := by
+  |         have h18 : ¬ p ∣ a := h13
+  |         have h19 : Nat.gcd p a = 1 := by
+  |           have h20 : p.Prime := h3
+  |           apply (Nat.Prime.coprime_iff_not_dvd h20).mpr
+  |           exact h18
+  |         have h21 : Nat.Coprime a p := by
+  |           rw [Nat.coprime_comm]
+  |           exact h19
+  |         tauto
+  |       have h14 : a ^ (p - 1) ≡ 1 [MOD p] := by
+  |         have h19 : Nat.totient p = p - 1 := by
+  |           rw [Nat.totient_prime]
+  |           exact h3
+  |         have h20 : a ^ (Nat.totient p) ≡ 1 [MOD p] := by
+  |           apply Nat.ModEq.pow_totient
+  |           exact h17
+  |         rw [h19] at h20
+  |         exact h20
+  |       have h15 : a ^ p ≡ a [MOD p] := by
+  |         have h16 : a * (a ^ (p - 1)) ≡ a * 1 [MOD p] := by
+  | ... (25 more lines)
