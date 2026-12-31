@@ -16,9 +16,14 @@ revision loop on Lean's error messages, which is the pipeline's first stage run 
 - **The revision loop accounts for most of the gain.** The pipeline solves far more
   than the prover alone with 8 samples, but about as much as the revision loop, at
   roughly twice the time.
+- **Lean's feedback matters, not only the extra samples.** Given the loop's samples
+  without its feedback, the prover solves 5.7 to 8.6 percentage points fewer problems in
+  three of four comparisons.
 - **Decomposition helps in a few identifiable cases:** when the planner supplies one
   informal idea after which the steps are routine, or when the sketch exposes a step
-  that one library lemma or tactic closes.
+  that one library lemma or tactic closes. GLM-4.6, planning for itself, solved seven easy
+  problems because Lean checked each step separately, but its loop with as many samples
+  solved 88 problems against the pipeline's 78.
 - **On the 46 miniF2F problems that Kimina's loop fails, a strong planner does better
   as the prover.** Claude Opus 5.5 and Kimi K3.1 solve 43 and 45 writing whole proofs,
   and 10 and 9 when planning for Kimina. The controls are near their ceiling, and no
@@ -66,6 +71,7 @@ paper does not evaluate (for example the classic planner loop, a web API and a U
 | `results/cases/` | case-study records and proof-structure counts |
 | `docs/` | design and component notes |
 | `tests/` | unit tests |
+| `LICENSE`, `NOTICE` | Apache License 2.0 and attribution |
 
 ## Setup
 
@@ -138,7 +144,7 @@ Benchmarks: [miniF2F](https://arxiv.org/abs/2109.00110),
 [ProofNet#](https://arxiv.org/abs/2406.07222) and
 [LPBench](https://github.com/lp-bench/lp-bench) (preliminary calibration only).
 Models: GLM-4.6, Goedel-Prover-V2-32B, Kimina-Prover-72B, Qwen3.6-35B-A3B, Kimi K3.1
-and Claude Opus 5.5. Each model and dataset keeps its own license.
+and Claude Opus 5.5.
 
 ## Citation
 
@@ -151,6 +157,18 @@ and Claude Opus 5.5. Each model and dataset keeps its own license.
   url    = {https://github.com/vbipba/QEDAI}
 }
 ```
+
+## Credits
+
+- **Vaibhav Bajpai** and **Oliver Rheinbach**: authors of the paper.
+- **Pramod Manohar Dalavi**: set up the QEDAI application, including the web interface,
+  the API, the model connections and the Docker deployment.
+
+## License
+
+The code is released under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE).
+The license does not cover the paper in `paper/`, whose rights stay with its authors. The
+`external/QED_LEAF` submodule, the benchmarks and the models keep their own licenses.
 
 ## Acknowledgments
 

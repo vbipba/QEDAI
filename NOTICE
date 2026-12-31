@@ -1,0 +1,9 @@
+QEDAI
+Copyright 2026 The QEDAI authors: Vaibhav Bajpai, Oliver Rheinbach and
+Pramod Manohar Dalavi
+
+Pramod Manohar Dalavi set up the QEDAI application: the web interface, the API,
+the model connections and the Docker deployment.
+
+The external/QED_LEAF submodule, the benchmarks and the models are separate works
+under their own licenses.
